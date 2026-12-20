@@ -1,7 +1,7 @@
 import { ArrowLeft, CheckSquare, File, FolderKanban, Inbox, Repeat, StickyNote, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from '@/app/i18n'
-import { useLoaderData, useNavigate } from 'react-router'
+import { useLoaderData, useNavigate, useRevalidator } from 'react-router'
 import { formattingLocale } from '@/app/language'
 import { daysLeft, groupTrash } from '@/core/trash/logic'
 import type { TrashDestination, TrashKind, TrashRow } from '@/core/trash/types'
@@ -83,6 +83,7 @@ export function TrashPage() {
   const { t, i18n } = useTranslation()
   const { rows: all, now } = useLoaderData<typeof trashLoader>()
   const navigate = useNavigate()
+  const revalidator = useRevalidator()
   const { run, error } = useRun()
 
   const [kind, setKind] = useState<TrashKind | 'all'>('all')
@@ -104,17 +105,24 @@ export function TrashPage() {
   const restore = async (r: TrashRow) => {
     nextKey(r)
     const res = await run(() => repo.restore(r.kind, r.id))
-    if (res.ok) setMessage(t("trash.restored", { title: r.title, destination: t(DESTINATION_LABELS[r.restoresTo]) }))
+    if (res.ok) {
+      setMessage(t("trash.restored", { title: r.title, destination: t(DESTINATION_LABELS[r.restoresTo]) }))
+      void revalidator.revalidate()
+    }
   }
   const deleteNow = async (r: TrashRow) => {
     nextKey(r)
     setConfirm(null)
-    await run(() => repo.deleteNow(r.kind, r.id))
+    const res = await run(() => repo.deleteNow(r.kind, r.id))
+    if (res.ok) void revalidator.revalidate()
   }
   const empty = async () => {
     setConfirm(null)
     const res = await run(() => repo.empty())
-    if (res.ok) setMessage(t("trash.removedCount", { countLabel: t("trash.count", { count: res.value }) }))
+    if (res.ok) {
+      setMessage(t("trash.removedCount", { countLabel: t("trash.count", { count: res.value }) }))
+      void revalidator.revalidate()
+    }
   }
   const date = (value: number, withTime = false) => new Intl.DateTimeFormat(formattingLocale(i18n.language), {
     day: 'numeric', month: 'short', ...(withTime ? { year: 'numeric', hour: '2-digit', minute: '2-digit' } : {}),

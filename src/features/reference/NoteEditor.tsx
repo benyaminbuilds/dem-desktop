@@ -1,23 +1,34 @@
-import { Paperclip, Pin, Trash2, X } from 'lucide-react'
+import { Minus, Paperclip, Pin, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/app/i18n'
 import { SelectField } from '@/components/ui/select'
-import { applyFormat, formatBytes, parseTags, sameNote, tagsToText, type Format } from '@/core/reference/logic'
+import { applyFormat, applySpanStyle, formatBytes, parseTags, sameNote, tagsToText, type Format } from '@/core/reference/logic'
 import type { NoteDetail, NoteEdit } from '@/core/reference/types'
 import { SectionLabel, inputClass, outlineButton } from '@/features/inbox/ui'
 import { errorMessage } from '@/features/shared/useRun'
 import { cn } from '@/lib/utils'
+import { MarkdownPreview } from './MarkdownPreview'
 import { pickFiles } from '@/platform/files'
 import { referenceRepository as repo } from '@/platform/referenceRepository'
 import type { Option } from './referenceRoute'
 
 const SAVE_DELAY_MS = 600
-const TOOLS: { kind: Format; text: string }[] = [
-  { kind: 'bold', text: 'B' },
-  { kind: 'italic', text: 'I' },
-  { kind: 'list', text: '•' },
-  { kind: 'link', text: '↗' },
+const BODY_TABS = ['write', 'preview'] as const
+const FONT_SIZES = [['12px', '12'], ['14px', '14'], ['16px', '16'], ['18px', '18'], ['24px', '24'], ['32px', '32']] as const
+const TEXT_TOOLS: { kind: Format; text: string }[] = [
+  { kind: 'bold', text: 'B' }, { kind: 'italic', text: 'I' }, { kind: 'boldItalic', text: 'BI' },
+  { kind: 'strikethrough', text: 'S̶' }, { kind: 'inlineCode', text: '</>' }, { kind: 'clear', text: 'Tx' },
 ]
+const BLOCK_TOOLS: { kind: Format; text: string }[] = [
+  { kind: 'list', text: '•' }, { kind: 'orderedList', text: '1.' }, { kind: 'taskList', text: '☑' }, { kind: 'quote', text: '❞' },
+]
+const INSERT_GROUPS: { name: 'media' | 'blocks' | 'references' | 'extras'; tools: { kind: Format; text: string }[] }[] = [
+  { name: 'media', tools: [{ kind: 'link', text: '↗' }, { kind: 'image', text: '▧' }] },
+  { name: 'blocks', tools: [{ kind: 'rule', text: '—' }, { kind: 'codeBlock', text: '{ }' }, { kind: 'table', text: '▦' }, { kind: 'diagram', text: '◇' }, { kind: 'math', text: '∑' }] },
+  { name: 'references', tools: [{ kind: 'footnote', text: '[¹]' }, { kind: 'definition', text: 'DT' }] },
+  { name: 'extras', tools: [{ kind: 'subscript', text: 'X₂' }, { kind: 'superscript', text: 'X²' }, { kind: 'keyboard', text: 'Key' }] },
+]
+const HEADING_TOOLS = ['heading1', 'heading2', 'heading3', 'heading4', 'heading5', 'heading6'] as const
 
 const toEdit = (d: NoteDetail): NoteEdit => ({ title: d.title, body: d.body, folderId: d.folderId, projectId: d.projectId, pinned: d.pinned, tags: d.tags })
 
@@ -34,11 +45,16 @@ export function NoteEditor(props: {
   const [detail, setDetail] = useState<NoteDetail | null>(null)
   const [form, setForm] = useState<NoteEdit | null>(null)
   const [tagText, setTagText] = useState('')
+  const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write')
+  const [fontSize, setFontSize] = useState('16px')
+  const [textColor, setTextColor] = useState('#202020')
   const [error, setError] = useState<string | null>(null)
   const saved = useRef<NoteEdit | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
   const pendingSel = useRef<[number, number] | null>(null)
+  const bodyHistory = useRef<string[]>([])
+  const redoHistory = useRef<string[]>([])
   const latest = useRef<NoteEdit | null>(null)
 
   useEffect(() => {
@@ -47,6 +63,8 @@ export function NoteEditor(props: {
       if (!alive) return
       setDetail(d)
       setForm(toEdit(d))
+      bodyHistory.current = []
+      redoHistory.current = []
       setTagText(tagsToText(d.tags))
       saved.current = toEdit(d)
       latest.current = toEdit(d)
@@ -99,8 +117,41 @@ export function NoteEditor(props: {
     const el = bodyRef.current
     if (!el || !form) return
     const r = applyFormat(form.body, el.selectionStart, el.selectionEnd, kind)
+    bodyHistory.current.push(form.body)
+    if (bodyHistory.current.length > 100) bodyHistory.current.shift()
+    redoHistory.current = []
     pendingSel.current = [r.start, r.end]
     change({ body: r.text })
+  }
+  const formatSpan = (property: 'font-size' | 'color', value: string) => {
+    const el = bodyRef.current
+    if (!el || !form) return
+    const r = applySpanStyle(form.body, el.selectionStart, el.selectionEnd, property, value)
+    bodyHistory.current.push(form.body)
+    if (bodyHistory.current.length > 100) bodyHistory.current.shift()
+    redoHistory.current = []
+    pendingSel.current = [r.start, r.end]
+    change({ body: r.text })
+  }
+  const undoBody = () => {
+    const previous = bodyHistory.current.pop()
+    if (previous === undefined || !form) return
+    redoHistory.current.push(form.body)
+    pendingSel.current = [previous.length, previous.length]
+    change({ body: previous })
+  }
+  const redoBody = () => {
+    const next = redoHistory.current.pop()
+    if (next === undefined || !form) return
+    bodyHistory.current.push(form.body)
+    pendingSel.current = [next.length, next.length]
+    change({ body: next })
+  }
+  const stepFontSize = (delta: number) => {
+    const index = FONT_SIZES.findIndex(([value]) => value === fontSize)
+    const next = FONT_SIZES[Math.min(FONT_SIZES.length - 1, Math.max(0, index + delta))][0]
+    setFontSize(next)
+    formatSpan('font-size', next)
   }
 
   const attach = async () => {
@@ -134,15 +185,57 @@ export function NoteEditor(props: {
         </button>
       </div>
 
-      <div role="toolbar" aria-label={t("reference.editor.format")} className="flex gap-1">
-        {TOOLS.map((tool) => (
-          <button key={tool.kind} type="button" aria-label={t(`reference.editor.formats.${tool.kind}`)} onClick={() => format(tool.kind)} className="flex size-11 cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-sm font-semibold">{tool.text}</button>
-        ))}
+      <div role="tablist" aria-label={t("reference.editor.bodyMode")} className="flex gap-1">
+        {BODY_TABS.map((tab) => <button key={tab} type="button" role="tab" aria-selected={bodyTab === tab} onClick={() => setBodyTab(tab)} className={cn('min-h-10 cursor-pointer rounded-[10px] border px-3 text-sm', bodyTab === tab ? 'border-foreground bg-foreground text-background' : 'border-border bg-card')}>{t(`reference.editor.${tab}`)}</button>)}
       </div>
 
-      <textarea ref={bodyRef} aria-label={t("reference.editor.body")} rows={14} value={form.body} maxLength={20000} onChange={(e) => change({ body: e.target.value })} onBlur={() => void flush()} placeholder={t("reference.editor.bodyPlaceholder")} className={cn(inputClass, 'min-h-[260px] resize-y py-3 leading-relaxed')} />
+      {bodyTab === 'write' && <div role="toolbar" aria-label={t("reference.editor.format")} className="flex flex-col gap-2 rounded-xl border border-border bg-muted/30 p-2">
+        <div className="flex flex-wrap items-start gap-2">
+          <div role="group" aria-label={t("reference.editor.history")} className="flex flex-col gap-1 border-e border-border pe-2">
+            <span className="text-[10px] leading-none text-muted-foreground">{t("reference.editor.history")}</span>
+            <div className="flex gap-1">
+              <button type="button" aria-label={t("reference.editor.undo")} title={t("reference.editor.undo")} disabled={bodyHistory.current.length === 0} onClick={undoBody} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card disabled:cursor-not-allowed disabled:opacity-40"><Undo2 size={16} aria-hidden="true" /></button>
+              <button type="button" aria-label={t("reference.editor.redo")} title={t("reference.editor.redo")} disabled={redoHistory.current.length === 0} onClick={redoBody} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card disabled:cursor-not-allowed disabled:opacity-40"><Redo2 size={16} aria-hidden="true" /></button>
+            </div>
+          </div>
+          <div role="group" aria-label={t("reference.editor.groups.headings")} className="flex flex-col gap-1 border-e border-border pe-2">
+            <span className="text-[10px] leading-none text-muted-foreground">{t("reference.editor.groups.headings")}</span>
+            <div className="flex gap-1">{HEADING_TOOLS.map((kind, index) => <button key={kind} type="button" aria-label={t(`reference.editor.formats.${kind}`)} title={t(`reference.editor.formats.${kind}`)} onClick={() => format(kind)} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-xs font-semibold">H{index + 1}</button>)}</div>
+          </div>
+          <div role="group" aria-label={t("reference.editor.groups.text")} className="flex flex-col gap-1 border-e border-border pe-2">
+            <span className="text-[10px] leading-none text-muted-foreground">{t("reference.editor.groups.text")}</span>
+            <div className="flex gap-1">{TEXT_TOOLS.map((tool) => <button key={tool.kind} type="button" aria-label={t(`reference.editor.formats.${tool.kind}`)} title={t(`reference.editor.formats.${tool.kind}`)} onClick={() => format(tool.kind)} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold">{tool.text}</button>)}</div>
+          </div>
+          <div role="group" aria-label={t("reference.editor.groups.blocks")} className="flex flex-col gap-1">
+            <span className="text-[10px] leading-none text-muted-foreground">{t("reference.editor.groups.blocks")}</span>
+            <div className="flex gap-1">{BLOCK_TOOLS.map((tool) => <button key={tool.kind} type="button" aria-label={t(`reference.editor.formats.${tool.kind}`)} title={t(`reference.editor.formats.${tool.kind}`)} onClick={() => format(tool.kind)} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold">{tool.text}</button>)}</div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2">
+          {INSERT_GROUPS.map((group) => <div key={group.name} role="group" aria-label={t(`reference.editor.groups.${group.name}`)} className="flex flex-col gap-1 border-e border-border pe-2 last:border-e-0 last:pe-0">
+            <span className="text-[10px] leading-none text-muted-foreground">{t(`reference.editor.groups.${group.name}`)}</span>
+            <div className="flex items-center gap-1">
+              {group.tools.map((tool) => <button key={tool.kind} type="button" aria-label={t(`reference.editor.formats.${tool.kind}`)} title={t(`reference.editor.formats.${tool.kind}`)} onClick={() => format(tool.kind)} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold">{tool.text}</button>)}
+            </div>
+          </div>)}
+          <div role="group" aria-label={t("reference.editor.groups.appearance")} className="flex flex-col gap-1 border-s border-border ps-2">
+            <span className="text-[10px] leading-none text-muted-foreground">{t("reference.editor.groups.appearance")}</span>
+            <div className="flex items-center gap-1.5">
+            <button type="button" aria-label={t("reference.editor.smallerText")} title={t("reference.editor.smallerText")} disabled={fontSize === FONT_SIZES[0][0]} onClick={() => stepFontSize(-1)} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-sm disabled:opacity-40"><Minus size={16} aria-hidden="true" /></button>
+            <span className="min-w-10 text-center text-xs text-muted-foreground">{FONT_SIZES.find(([value]) => value === fontSize)?.[1]}</span>
+            <button type="button" aria-label={t("reference.editor.largerText")} title={t("reference.editor.largerText")} disabled={fontSize === FONT_SIZES[FONT_SIZES.length - 1][0]} onClick={() => stepFontSize(1)} className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-sm disabled:opacity-40"><Plus size={16} aria-hidden="true" /></button>
+            <label className="sr-only" htmlFor="reference-text-color">{t("reference.editor.textColor")}</label>
+            <input id="reference-text-color" aria-label={t("reference.editor.textColor")} title={t("reference.editor.textColor")} type="color" value={textColor} onChange={(e) => { setTextColor(e.target.value); formatSpan('color', e.target.value) }} className="size-10 cursor-pointer rounded-lg border border-border bg-card p-1" />
+            </div>
+          </div>
+        </div>
+      </div>}
 
-      <div className="grid grid-cols-2 gap-3">
+      {bodyTab === 'write'
+        ? <textarea ref={bodyRef} aria-label={t("reference.editor.body")} rows={14} value={form.body} maxLength={20000} onChange={(e) => { bodyHistory.current.push(form.body); if (bodyHistory.current.length > 100) bodyHistory.current.shift(); redoHistory.current = []; change({ body: e.target.value }) }} onBlur={() => void flush()} placeholder={t("reference.editor.bodyPlaceholder")} className={cn(inputClass, 'min-h-[320px] resize-y py-3 leading-relaxed')} />
+        : <MarkdownPreview value={form.body} />}
+
+      <div className="grid grid-cols-1 gap-3">
         <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
           {t("reference.editor.folder")}
           <SelectField
@@ -153,17 +246,17 @@ export function NoteEditor(props: {
             options={props.folders.map((f) => ({ value: f.id, label: f.name }))}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-          {t("reference.editor.linkedTo")}
-          <SelectField
-            aria-label={t("reference.editor.linkedTo")}
-            value={form.projectId ?? ''}
-            placeholder={t("reference.editor.noProject")}
-            onValueChange={(value) => changeNow({ projectId: value || null })}
-            options={props.projects.map((p) => ({ value: p.id, label: p.name }))}
-          />
-        </label>
       </div>
+      {props.projects.length > 0 && <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+        {t("reference.editor.linkedTo")}
+        <SelectField
+          aria-label={t("reference.editor.linkedTo")}
+          value={form.projectId ?? ''}
+          placeholder={t("reference.editor.noProject")}
+          onValueChange={(value) => changeNow({ projectId: value || null })}
+          options={props.projects.map((project) => ({ value: project.id, label: project.name }))}
+        />
+      </label>}
       <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
         {t("reference.editor.tags")}
         <input type="text" placeholder={t("reference.editor.tagsPlaceholder")} value={tagText} onChange={(e) => { setTagText(e.target.value); change({ tags: parseTags(e.target.value) }) }} onBlur={() => { setTagText(tagsToText(form.tags)); void flush() }} className={inputClass} />
