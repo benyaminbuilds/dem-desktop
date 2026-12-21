@@ -231,6 +231,28 @@ describe('Matrix view', () => {
     fireEvent.drop(screen.getByRole('region', { name: 'Let go' }), { dataTransfer })
     await waitFor(() => expect(repo.setQuadrant).toHaveBeenCalledWith('b', 'let_go'))
   })
+
+  it('opens task details from the matrix and saves edits', async () => {
+    const user = userEvent.setup()
+    mount('/next-actions?view=matrix')
+    await screen.findByText('Sort by importance and urgency.')
+    await user.click(screen.getByRole('button', { name: 'Write copy: Task details' }))
+    const detail = within(screen.getByRole('complementary'))
+    const title = detail.getByLabelText('Task')
+    await user.clear(title)
+    await user.type(title, 'Write final copy')
+    await user.tab()
+    await waitFor(() => expect(repo.update).toHaveBeenCalledWith('a', expect.objectContaining({ title: 'Write final copy' })))
+  })
+
+  it('offers the existing task actions from the matrix details', async () => {
+    const user = userEvent.setup()
+    mount('/next-actions?view=matrix')
+    await screen.findByText('Sort by importance and urgency.')
+    await user.click(screen.getByRole('button', { name: 'Fix bug: Task details' }))
+    await user.click(within(screen.getByRole('complementary')).getByRole('button', { name: 'Finish' }))
+    await waitFor(() => expect(repo.finish).toHaveBeenCalledWith('b'))
+  })
 })
 
 describe('Done view', () => {

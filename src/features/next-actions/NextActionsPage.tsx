@@ -28,13 +28,14 @@ export function NextActionsPage() {
     f.submit(body as unknown as Parameters<typeof f.submit>[0], { method: 'post', encType: 'application/json' })
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [detailHidden, setDetailHidden] = useState(false)
   const [toast, setToast] = useState<Toast | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
   const [windowError, setWindowError] = useState<string | null>(null)
   const [searchText, setSearchText] = useState(filters.search)
   const [now] = useState(() => Date.now())
 
-  const selected = rows.find((r) => r.id === selectedId) ?? (view === 'matrix' ? null : (rows[0] ?? null))
+  const selected = detailHidden ? null : rows.find((r) => r.id === selectedId) ?? (view === 'matrix' ? null : (rows[0] ?? null))
 
   function setParams(changes: Record<string, string | null>) {
     setSearchParams((prev) => {
@@ -90,6 +91,14 @@ export function NextActionsPage() {
     setWindowError(null)
     void nextActionsWindow.show().catch(() => setWindowError(t("nextActions.couldNotOpenList")))
   }
+  const toggleTaskDetail = (id: string) => {
+    if (!detailHidden && selected?.id === id) {
+      setDetailHidden(true)
+      return
+    }
+    setSelectedId(id)
+    setDetailHidden(false)
+  }
 
   const actError = act.data && !act.data.ok ? act.data.error : startError
   const saveError = save.data && !save.data.ok ? save.data.error : null
@@ -124,7 +133,7 @@ export function NextActionsPage() {
               <ListTodo size={16} aria-hidden="true" />
               {t("nextActions.floatList")}
             </button>
-            <Segmented<NextView> label={t("nextActions.view")} value={view} options={views} onChange={(v) => { setSelectedId(null); setParams({ view: v === 'list' ? null : v }) }} />
+            <Segmented<NextView> label={t("nextActions.view")} value={view} options={views} onChange={(v) => { setSelectedId(null); setDetailHidden(false); setParams({ view: v === 'list' ? null : v }) }} />
           </div>
         </div>
 
@@ -150,11 +159,11 @@ export function NextActionsPage() {
         )}
 
         {view === 'matrix' ? (
-          <MatrixView rows={rows} onMove={move} />
+          <MatrixView rows={rows} selectedId={selected?.id ?? null} onSelect={toggleTaskDetail} onMove={move} />
         ) : rows.length === 0 ? (
           <p className="m-0 border-t border-border pt-6 text-sm text-muted-foreground">{empty}</p>
         ) : view === 'list' ? (
-          <ListView rows={rows} selectedId={selected?.id ?? null} onSelect={setSelectedId} onStart={start} onFinish={finish} />
+          <ListView rows={rows} selectedId={selected?.id ?? null} onSelect={toggleTaskDetail} onStart={start} onFinish={finish} />
         ) : (
           <DoneView rows={rows} now={now} selectedId={selected?.id ?? null} onSelect={setSelectedId} onReopen={reopen} />
         )}
@@ -174,7 +183,7 @@ export function NextActionsPage() {
         )}
       </section>
 
-      {view === 'list' && selected && (
+      {(view === 'list' || view === 'matrix') && selected && (
         <TaskDetail
           key={selected.id}
           task={selected}
@@ -184,6 +193,7 @@ export function NextActionsPage() {
           onStart={() => start(selected)}
           onFinish={() => finish(selected)}
           onBackToInbox={() => backToInbox(selected)}
+          onClose={() => setDetailHidden(true)}
         />
       )}
       {view === 'done' && selected && (

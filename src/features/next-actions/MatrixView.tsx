@@ -1,12 +1,10 @@
 import { useState, type DragEvent } from 'react'
 import { useTranslation } from '@/app/i18n'
-import { SelectField } from '@/components/ui/select'
-import { MATRIX_QUADRANTS, chipEstimate, groupByQuadrant } from '@/core/next-actions/logic'
+import { chipEstimate, groupByQuadrant } from '@/core/next-actions/logic'
 import type { Quadrant, TaskRow } from '@/core/next-actions/types'
 import { cn } from '@/lib/utils'
 
 // columns: important | not important. rows: urgent | not urgent
-const MOVE_OPTIONS: Quadrant[] = ['do_first', 'delegate', 'schedule', 'let_go', 'unsorted']
 const QUADRANT_LABEL_KEYS = {
   do_first: 'nextActions.quadrants.do_first',
   delegate: 'nextActions.quadrants.delegate',
@@ -21,8 +19,11 @@ const QUADRANT_HINT_KEYS = {
   let_go: 'nextActions.quadrantHints.let_go',
 } as const
 
-function Chip(props: { task: TaskRow; onMove: (id: string, q: Quadrant) => void }) {
-  const { t } = useTranslation()
+function Chip(props: {
+  task: TaskRow
+  selected: boolean
+  onSelect: (id: string) => void
+}) {
   const { task } = props
   return (
     <li
@@ -31,17 +32,21 @@ function Chip(props: { task: TaskRow; onMove: (id: string, q: Quadrant) => void 
         e.dataTransfer.setData('text/plain', task.id)
         e.dataTransfer.effectAllowed = 'move'
       }}
-      className="flex min-h-11 cursor-grab items-center gap-2 rounded-[10px] border border-border bg-background px-3 py-1.5"
+      className={cn(
+        'flex min-w-0 cursor-grab flex-col gap-2 rounded-[10px] border bg-background p-2.5',
+        props.selected ? 'border-foreground shadow-sm' : 'border-border',
+      )}
     >
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{task.title}</span>
-      {task.estimateMin != null && <span className="text-xs text-muted-foreground">{chipEstimate(task.estimateMin)}</span>}
-      <SelectField
-        aria-label={t("nextActions.moveTask", { title: task.title })}
-        value={task.quadrant}
-        onValueChange={(value) => props.onMove(task.id, value as Quadrant)}
-        className="min-h-9 w-[104px] px-1.5 text-xs"
-        options={MOVE_OPTIONS.map((q) => ({ value: q, label: t(QUADRANT_LABEL_KEYS[q]) }))}
-      />
+      <button
+        type="button"
+        aria-label={task.title}
+        aria-pressed={props.selected}
+        onClick={() => props.onSelect(task.id)}
+        className="flex min-h-9 min-w-0 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-start"
+      >
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{task.title}</span>
+        {task.estimateMin != null && <span className="flex-none text-xs text-muted-foreground">{chipEstimate(task.estimateMin)}</span>}
+      </button>
     </li>
   )
 }
@@ -66,36 +71,50 @@ function Drop(props: { quadrant: Quadrant; onMove: (id: string, q: Quadrant) => 
   )
 }
 
-export function MatrixView(props: { rows: TaskRow[]; onMove: (id: string, q: Quadrant) => void }) {
+export function MatrixView(props: {
+  rows: TaskRow[]
+  selectedId: string | null
+  onSelect: (id: string) => void
+  onMove: (id: string, q: Quadrant) => void
+}) {
   const { t } = useTranslation()
   const g = groupByQuadrant(props.rows)
-  const rows: { label: string; ids: Quadrant[] }[] = [
+  type MatrixQuadrant = Exclude<Quadrant, 'unsorted'>
+  const rows: { label: string; ids: MatrixQuadrant[] }[] = [
     { label: t("nextActions.urgent"), ids: ['do_first', 'delegate'] },
     { label: t("nextActions.notUrgent"), ids: ['schedule', 'let_go'] },
   ]
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-[72px_1fr_1fr] gap-x-4 gap-y-3 text-xs text-muted-foreground">
+      <div className="grid grid-cols-[64px_repeat(2,minmax(0,1fr))] gap-x-3 gap-y-3 text-xs font-semibold text-muted-foreground">
         <span />
-        <span>{t("nextActions.important")}</span>
-        <span>{t("nextActions.notImportant")}</span>
+        <span className="rounded-lg bg-mark-soft px-3 py-2 text-mark-text">{t("nextActions.important")}</span>
+        <span className="rounded-lg bg-muted px-3 py-2">{t("nextActions.notImportant")}</span>
       </div>
-      <div className="grid grid-cols-[72px_1fr_1fr] gap-4">
+      <div className="grid grid-cols-[64px_repeat(2,minmax(0,1fr))] gap-3">
         {rows.map((row) => (
           <div key={row.label} className="contents">
-            <span className="self-center text-xs text-muted-foreground">{row.label}</span>
+            <span className="self-center text-xs font-semibold text-muted-foreground">{row.label}</span>
             {row.ids.map((id) => {
-              const q = MATRIX_QUADRANTS.find((m) => m.id === id)!
+              const tasks = g[id]
               return (
-                <Drop key={q.id} quadrant={q.id} onMove={props.onMove} label={t(QUADRANT_LABEL_KEYS[q.id])} className="min-h-[160px]">
-                  <header className="flex flex-col">
-                    <h3 className="m-0 text-sm font-semibold">{t(QUADRANT_LABEL_KEYS[q.id])}</h3>
-                      <span className="text-xs text-muted-foreground">
-                        {q.id === 'unsorted' ? t("nextActions.quadrants.unsorted") : t(QUADRANT_HINT_KEYS[q.id])}
-                      </span>
+                <Drop key={id} quadrant={id} onMove={props.onMove} label={t(QUADRANT_LABEL_KEYS[id])} className="min-h-[160px] bg-card/60 p-3">
+                  <header className="flex items-start justify-between gap-2 border-b border-border pb-2">
+                    <div className="flex min-w-0 flex-col">
+                      <h3 className="m-0 text-sm font-semibold">{t(QUADRANT_LABEL_KEYS[id])}</h3>
+                      <span className="text-xs text-muted-foreground">{t(QUADRANT_HINT_KEYS[id])}</span>
+                    </div>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tasks.length}</span>
                   </header>
                   <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                    {g[q.id].map((t) => <Chip key={t.id} task={t} onMove={props.onMove} />)}
+                    {tasks.map((task) => (
+                      <Chip
+                        key={task.id}
+                        task={task}
+                        selected={task.id === props.selectedId}
+                        onSelect={props.onSelect}
+                      />
+                    ))}
                   </ul>
                 </Drop>
               )
@@ -103,13 +122,21 @@ export function MatrixView(props: { rows: TaskRow[]; onMove: (id: string, q: Qua
           </div>
         ))}
       </div>
-      <Drop quadrant="unsorted" onMove={props.onMove} label={t("nextActions.unsorted")} className="border-dashed">
+      <Drop quadrant="unsorted" onMove={props.onMove} label={t("nextActions.unsorted")} className="border-dashed bg-card/40">
         <header className="flex items-baseline gap-3">
           <h3 className="m-0 text-sm font-semibold">{t("nextActions.unsorted")}</h3>
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{g.unsorted.length}</span>
           <span className="text-xs text-muted-foreground">{t("nextActions.dragHint")}</span>
         </header>
         <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0">
-          {g.unsorted.map((t) => <Chip key={t.id} task={t} onMove={props.onMove} />)}
+          {g.unsorted.map((task) => (
+            <Chip
+              key={task.id}
+              task={task}
+              selected={task.id === props.selectedId}
+              onSelect={props.onSelect}
+            />
+          ))}
         </ul>
       </Drop>
     </div>

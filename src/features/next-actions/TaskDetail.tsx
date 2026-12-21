@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { X } from 'lucide-react'
 import { useTranslation } from '@/app/i18n'
 import { SelectField } from '@/components/ui/select'
 import { parseDue, parseEstimate } from '@/core/inbox/form'
@@ -16,6 +17,7 @@ export function TaskDetail(props: {
   onStart: () => void
   onFinish: () => void
   onBackToInbox: () => void
+  onClose: () => void
 }) {
   const { t } = useTranslation()
   const { task } = props
@@ -74,8 +76,11 @@ export function TaskDetail(props: {
 
   return (
     <aside aria-label={t("nextActions.details.panelLabel")} className="flex w-[400px] flex-none flex-col gap-[18px] border-s border-border bg-card p-6">
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-3">
         <SectionLabel>{t("nextActions.details.nextAction")}</SectionLabel>
+        <button type="button" aria-label={t("nextActions.dismiss")} onClick={props.onClose} className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
+          <X size={16} aria-hidden="true" />
+        </button>
       </div>
 
       <div className="flex flex-col gap-[18px]">
