@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/platform/settingsRepository', () => ({
+  settingsRepository: { all: vi.fn(), set: vi.fn().mockResolvedValue(''), onChanged: vi.fn() },
+}))
+
 import { loadTarget } from '@/features/pomodoro/focusTarget'
 import { focusOnProject, focusOnTask } from './startFocus'
 

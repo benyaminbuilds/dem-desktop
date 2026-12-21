@@ -26,7 +26,7 @@ import { ReferencePage } from './ReferencePage'
 import { referenceLoader } from './referenceRoute'
 
 function mount(url = '/reference') {
-  const router = createMemoryRouter([{ path: '/reference', loader: referenceLoader, Component: ReferencePage }], { initialEntries: [url] })
+  const router = createMemoryRouter([{ path: '/reference', loader: referenceLoader, HydrateFallback: () => null, Component: ReferencePage }], { initialEntries: [url] })
   render(<RouterProvider router={router} />)
   return router
 }
@@ -67,7 +67,7 @@ beforeEach(() => {
     return a
   })
   repo.detach.mockImplementation(async () => { notes = notes.map((n) => ({ ...n, attachments: [], attachmentCount: 0 })) })
-  trash.restore.mockImplementation(async () => { notes = [note('b', 'Passport'), ...notes] })
+  trash.restore.mockImplementation(async () => { notes = [note('a', 'Wifi codes', { tags: ['home'], folderId: 'f1', pinned: true }), ...notes] })
   files.pickFiles.mockResolvedValue([])
 })
 afterEach(() => { cleanup(); vi.clearAllMocks() })

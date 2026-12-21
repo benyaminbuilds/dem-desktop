@@ -4,6 +4,7 @@ import { clockLabel, finishedAtLabel, formatFocus, formatMinutes, groupDone } fr
 import type { TaskRow } from '@/core/next-actions/types'
 import { cn } from '@/lib/utils'
 import { SectionLabel, outlineButton } from '@/features/inbox/ui'
+import { ResizableSidePanel } from '@/features/shared/ResizableSidePanel'
 
 export function DoneView(props: {
   rows: TaskRow[]
@@ -57,7 +58,7 @@ export function DoneDetail(props: { task: TaskRow; onReopen: () => void; onGoToP
     </div>
   )
   return (
-    <aside aria-label={t("nextActions.finishedPanel")} className="flex w-[400px] flex-none flex-col gap-[18px] border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("nextActions.finishedPanel")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
       <div className="flex flex-col gap-1">
         <SectionLabel>{t("nextActions.finishedLabel")}</SectionLabel>
         <h2 className="m-0 text-base font-semibold [overflow-wrap:anywhere]">{task.title}</h2>
@@ -81,6 +82,6 @@ export function DoneDetail(props: { task: TaskRow; onReopen: () => void; onGoToP
           <button type="button" onClick={props.onGoToProject} className={outlineButton + ' justify-center'}>{t("nextActions.goToProject", { title: task.projectTitle })}</button>
         )}
       </div>
-    </aside>
+    </ResizableSidePanel>
   )
 }

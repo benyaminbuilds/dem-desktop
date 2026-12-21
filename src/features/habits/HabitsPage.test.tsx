@@ -23,7 +23,7 @@ import { habitsLoader } from './habitsRoute'
 const asSteps = (id: string, steps: StepInput[]) => steps.map((s, i) => ({ id: `${id}-${i}`, ...s }))
 
 async function mount(url = '/habits') {
-  const router = createMemoryRouter([{ path: '/habits/:habitId?', loader: habitsLoader, Component: HabitsPage }], { initialEntries: [url] })
+  const router = createMemoryRouter([{ path: '/habits/:habitId?', loader: habitsLoader, HydrateFallback: () => null, Component: HabitsPage }], { initialEntries: [url] })
   render(<RouterProvider router={router} />)
   await screen.findByRole('heading', { name: 'Habits' }) // the loader has finished
   return router

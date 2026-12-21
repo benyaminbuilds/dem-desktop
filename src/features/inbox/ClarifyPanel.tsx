@@ -7,6 +7,7 @@ import { formatBytes } from '@/core/inbox/logic'
 import type { ClarifyField } from '@/core/inbox/logic'
 import type { ClarifyInput, InboxItem } from '@/core/inbox/types'
 import { cn } from '@/lib/utils'
+import { ResizableSidePanel } from '@/features/shared/ResizableSidePanel'
 import type { ProjectOption } from './inboxRoute'
 import { Field, Segmented, SectionLabel, inputClass, outlineButton } from './ui'
 
@@ -63,7 +64,7 @@ export function ClarifyPanel(props: {
     )
 
   return (
-    <aside aria-label={t("inbox.clarify.panelLabel")} className="flex w-[400px] flex-none flex-col gap-[18px] border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("inbox.clarify.panelLabel")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-0.5">
           <h2 className="m-0 text-base font-semibold">{t("inbox.clarify.title")}</h2>
@@ -207,6 +208,6 @@ export function ClarifyPanel(props: {
           </button>
         </div>
       </form>
-    </aside>
+    </ResizableSidePanel>
   )
 }

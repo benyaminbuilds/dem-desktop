@@ -15,7 +15,7 @@ function Page() {
   return <p>loaded {n} times</p>
 }
 const mount = () =>
-  render(<RouterProvider router={createMemoryRouter([{ path: '/', loader: () => ++loads, Component: Page }])} />)
+  render(<RouterProvider router={createMemoryRouter([{ path: '/', loader: () => ++loads, HydrateFallback: () => null, Component: Page }])} />)
 
 afterEach(() => { cleanup(); loads = 0; vi.clearAllMocks() })
 

@@ -120,8 +120,8 @@ export function InboxPage() {
   const typeOptions = VISIBLE_TYPE_VALUES.map((value) => ({ value, label: t(`inbox.types.${value}`) }))
 
   return (
-    <main className="flex min-h-full min-w-0 flex-1">
-      <section aria-label={t("inbox.pageLabel")} className="relative flex min-w-0 flex-1 flex-col gap-5 p-8">
+    <main className="flex h-full min-h-0 min-w-0 flex-1">
+      <section aria-label={t("inbox.pageLabel")} className="relative flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-8">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-baseline gap-3.5">
             <h1 className="m-0 text-[26px] font-semibold">{t("inbox.title")}</h1>

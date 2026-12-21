@@ -81,7 +81,7 @@ export function WaitingPage() {
   const groups = filter === 'received' ? null : groupWaiting(rows)
 
   return (
-    <main className="flex min-w-0 flex-1">
+    <main className="flex h-full min-h-0 min-w-0 flex-1">
       <section aria-label={t("waiting.title")} className="relative flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-8">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-baseline gap-3.5">

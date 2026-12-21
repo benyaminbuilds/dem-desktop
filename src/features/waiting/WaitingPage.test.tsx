@@ -32,7 +32,7 @@ import { WaitingPage } from './WaitingPage'
 import { waitingLoader } from './waitingRoute'
 
 function mount(url = '/waiting') {
-  const router = createMemoryRouter([{ path: '/waiting', loader: waitingLoader, Component: WaitingPage }], { initialEntries: [url] })
+  const router = createMemoryRouter([{ path: '/waiting', loader: waitingLoader, HydrateFallback: () => null, Component: WaitingPage }], { initialEntries: [url] })
   render(<RouterProvider router={router} />)
   return router
 }

@@ -16,6 +16,9 @@ import { habitsLoader } from "@/features/habits/habitsRoute";
 const childPath = (path: string) => path.slice(1);
 type PlaceholderTitleKey = "app.assistant" | "app.calendar" | "app.review" | "app.reports" | "app.profile";
 
+/** Shown while a route's code or data loads on the first paint; without it the app is blank and warns. */
+const HydrateFallback = () => null;
+
 const placeholderRoute = (path: string, titleKey: PlaceholderTitleKey) => ({
   path: childPath(path),
   element: <PlaceholderPage titleKey={titleKey} />,
@@ -24,6 +27,7 @@ const placeholderRoute = (path: string, titleKey: PlaceholderTitleKey) => ({
 export const router = createBrowserRouter([
   {
     path: ROUTES.quickCapture,
+    HydrateFallback,
     lazy: () => import("@/features/quick-capture/QuickCapturePage").then(({ QuickCapturePage }) => ({ Component: QuickCapturePage })),
   },
   {
@@ -32,6 +36,7 @@ export const router = createBrowserRouter([
   },
   {
     Component: RootLayout,
+    HydrateFallback,
     children: [
       {
         path: ROUTES.deepFocus,

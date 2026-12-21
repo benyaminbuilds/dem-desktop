@@ -61,8 +61,8 @@ export function HabitsPage() {
   }
 
   return (
-    <main className="flex min-h-full min-w-0 flex-1">
-      <section aria-label={t("waiting.habits.title")} className="relative flex min-w-0 flex-1 flex-col gap-5 px-8 py-8">
+    <main className="flex h-full min-h-0 min-w-0 flex-1">
+      <section aria-label={t("waiting.habits.title")} className="relative flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto px-8 py-8">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="m-0 text-[26px] font-semibold">{t("waiting.habits.title")}</h1>

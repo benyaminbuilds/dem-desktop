@@ -27,7 +27,7 @@ import { nextActionsAction, nextActionsLoader } from './nextActionsRoute'
 function mount(url = '/next-actions') {
   const router = createMemoryRouter(
     [
-      { path: '/next-actions', loader: nextActionsLoader, action: nextActionsAction, Component: NextActionsPage },
+      { path: '/next-actions', loader: nextActionsLoader, action: nextActionsAction, HydrateFallback: () => null, Component: NextActionsPage },
       { path: '/pomodoro', Component: () => <h1>Pomodoro page</h1> },
     ],
     { initialEntries: [url] },
@@ -106,7 +106,7 @@ describe('List view', () => {
     mount()
     await screen.findByText('3 to do')
     await user.click(screen.getByRole('button', { name: 'Finish Fix bug' }))
-    await user.click(await screen.findByRole('button', { name: 'Dismiss' }))
+    await user.click(within(await screen.findByRole('status')).getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('status')).toBeNull()
     expect(repo.reopen).not.toHaveBeenCalled()
   })
@@ -211,13 +211,10 @@ describe('Matrix view', () => {
     expect(screen.queryByRole('complementary')).toBeNull()
   })
 
-  it('moves a task with the select', async () => {
-    const user = userEvent.setup()
+  it('does not show a move dropdown on the matrix', async () => {
     mount('/next-actions?view=matrix')
     await screen.findByText('Sort by importance and urgency.')
-    await chooseOption(user, screen.getByLabelText('Move Call dentist to'), 'Schedule')
-    await waitFor(() => expect(repo.setQuadrant).toHaveBeenCalledWith('c', 'schedule'))
-    await waitFor(() => expect(within(screen.getByRole('region', { name: 'Schedule' })).getByText('Call dentist')).toBeTruthy())
+    expect(screen.queryByRole('combobox')).toBeNull()
   })
 
   it('moves a task by dropping it on a square', async () => {
@@ -236,7 +233,7 @@ describe('Matrix view', () => {
     const user = userEvent.setup()
     mount('/next-actions?view=matrix')
     await screen.findByText('Sort by importance and urgency.')
-    await user.click(screen.getByRole('button', { name: 'Write copy: Task details' }))
+    await user.click(screen.getByRole('button', { name: 'Show task details: Write copy' }))
     const detail = within(screen.getByRole('complementary'))
     const title = detail.getByLabelText('Task')
     await user.clear(title)
@@ -249,7 +246,7 @@ describe('Matrix view', () => {
     const user = userEvent.setup()
     mount('/next-actions?view=matrix')
     await screen.findByText('Sort by importance and urgency.')
-    await user.click(screen.getByRole('button', { name: 'Fix bug: Task details' }))
+    await user.click(screen.getByRole('button', { name: 'Show task details: Fix bug' }))
     await user.click(within(screen.getByRole('complementary')).getByRole('button', { name: 'Finish' }))
     await waitFor(() => expect(repo.finish).toHaveBeenCalledWith('b'))
   })

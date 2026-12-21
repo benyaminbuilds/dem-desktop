@@ -23,6 +23,7 @@ function Chip(props: {
   task: TaskRow
   selected: boolean
   onSelect: (id: string) => void
+  getTaskDetailsLabel: (title: string) => string
 }) {
   const { task } = props
   return (
@@ -39,7 +40,7 @@ function Chip(props: {
     >
       <button
         type="button"
-        aria-label={task.title}
+        aria-label={props.getTaskDetailsLabel(task.title)}
         aria-pressed={props.selected}
         onClick={() => props.onSelect(task.id)}
         className="flex min-h-9 min-w-0 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-start"
@@ -84,6 +85,7 @@ export function MatrixView(props: {
     { label: t("nextActions.urgent"), ids: ['do_first', 'delegate'] },
     { label: t("nextActions.notUrgent"), ids: ['schedule', 'let_go'] },
   ]
+  const getTaskDetailsLabel = (title: string) => t("nextActions.floating.showDetails", { title })
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-[64px_repeat(2,minmax(0,1fr))] gap-x-3 gap-y-3 text-xs font-semibold text-muted-foreground">
@@ -113,6 +115,7 @@ export function MatrixView(props: {
                         task={task}
                         selected={task.id === props.selectedId}
                         onSelect={props.onSelect}
+                        getTaskDetailsLabel={getTaskDetailsLabel}
                       />
                     ))}
                   </ul>
@@ -135,6 +138,7 @@ export function MatrixView(props: {
               task={task}
               selected={task.id === props.selectedId}
               onSelect={props.onSelect}
+              getTaskDetailsLabel={getTaskDetailsLabel}
             />
           ))}
         </ul>

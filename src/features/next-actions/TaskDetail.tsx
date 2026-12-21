@@ -6,6 +6,7 @@ import { parseDue, parseEstimate } from '@/core/inbox/form'
 import { formatMinutes, sameEdit, toEdit } from '@/core/next-actions/logic'
 import type { TaskEdit, TaskRow } from '@/core/next-actions/types'
 import { Field, inputClass, outlineButton, SectionLabel } from '@/features/inbox/ui'
+import { ResizableSidePanel } from '@/features/shared/ResizableSidePanel'
 import { useSubtasks } from './useSubtasks'
 import type { ProjectOption } from './nextActionsRoute'
 
@@ -75,7 +76,7 @@ export function TaskDetail(props: {
   }
 
   return (
-    <aside aria-label={t("nextActions.details.panelLabel")} className="flex w-[400px] flex-none flex-col gap-[18px] border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("nextActions.details.panelLabel")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
       <div className="flex items-center justify-between gap-3">
         <SectionLabel>{t("nextActions.details.nextAction")}</SectionLabel>
         <button type="button" aria-label={t("nextActions.dismiss")} onClick={props.onClose} className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
@@ -167,6 +168,6 @@ export function TaskDetail(props: {
         <button type="button" onClick={props.onFinish} className={outlineButton + ' justify-center'}>{t("nextActions.details.finish")}</button>
         <button type="button" aria-label={t("nextActions.details.backToInboxAria")} onClick={props.onBackToInbox} className={outlineButton + ' justify-center'}>{t("nextActions.details.backToInbox")}</button>
       </div>
-    </aside>
+    </ResizableSidePanel>
   )
 }

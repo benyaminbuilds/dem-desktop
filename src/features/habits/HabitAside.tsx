@@ -9,6 +9,7 @@ import type { Habit, HabitEdit, Routine, StepInput } from '@/core/habits/types'
 import { SelectField } from '@/components/ui/select'
 import { SectionLabel, inputClass, outlineButton } from '@/features/inbox/ui'
 import { cn } from '@/lib/utils'
+import { ResizableSidePanel } from '@/features/shared/ResizableSidePanel'
 import { DayPicker } from './DayPicker'
 import { MonthDaySelect } from './MonthDaySelect'
 import { ToggleSwitch } from '@/components/toggle-switch'
@@ -71,7 +72,7 @@ export function HabitAside(props: {
   const percent = completion(h, props.today)
 
   return (
-    <aside aria-label={t("waiting.habits.details")} className="flex w-[360px] flex-none flex-col gap-6 border-s border-border px-6 py-8">
+    <ResizableSidePanel label={t("waiting.habits.details")} initialWidth={360} className="gap-6 border-s border-border bg-card px-6 py-8">
       <input
         aria-label={t("waiting.habits.name")}
         value={title}
@@ -207,6 +208,6 @@ export function HabitAside(props: {
           {t("waiting.habits.moveToTrash")}
         </button>
       </div>
-    </aside>
+    </ResizableSidePanel>
   )
 }

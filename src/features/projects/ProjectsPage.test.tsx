@@ -37,7 +37,7 @@ import { projectsLoader } from './projectsRoute'
 async function mount(url = '/projects') {
   const router = createMemoryRouter(
     [
-      { path: '/projects/:projectId?', loader: projectsLoader, Component: ProjectsPage },
+      { path: '/projects/:projectId?', loader: projectsLoader, HydrateFallback: () => null, Component: ProjectsPage },
       { path: '/pomodoro', Component: () => <h1>Pomodoro page</h1> },
     ],
     { initialEntries: [url] },

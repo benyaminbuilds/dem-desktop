@@ -19,7 +19,7 @@ import { MaybePage } from './MaybePage'
 import { maybeLoader } from './maybeRoute'
 
 function mount(url = '/maybe') {
-  const router = createMemoryRouter([{ path: '/maybe', loader: maybeLoader, Component: MaybePage }], { initialEntries: [url] })
+  const router = createMemoryRouter([{ path: '/maybe', loader: maybeLoader, HydrateFallback: () => null, Component: MaybePage }], { initialEntries: [url] })
   render(<RouterProvider router={router} />)
   return router
 }

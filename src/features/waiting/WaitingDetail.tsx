@@ -6,6 +6,7 @@ import { parseDue } from '@/core/inbox/form'
 import { CHANNELS, SNOOZE_CHOICES, initials, todayIso } from '@/core/waiting/logic'
 import type { Channel, FollowUp, WaitingEdit, WaitingRow } from '@/core/waiting/types'
 import { Field, SectionLabel, inputClass, outlineButton } from '@/features/inbox/ui'
+import { ResizableSidePanel } from '@/features/shared/ResizableSidePanel'
 import { errorMessage } from '@/features/shared/useRun'
 import { cn } from '@/lib/utils'
 import { waitingRepository as repo } from '@/platform/waitingRepository'
@@ -112,7 +113,7 @@ export function WaitingDetail(props: {
   }
 
   return (
-    <aside aria-label={t("waiting.details")} className="flex w-[400px] flex-none flex-col gap-[18px] overflow-y-auto border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("waiting.details")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
       <Field id="w-what" label={t("waiting.whatAskedLabel")} error={err('what')}>
         <input id="w-what" type="text" value={what} maxLength={1000} onChange={(e) => setWhat(e.target.value)} onBlur={() => commit()} aria-invalid={!!err('what')} className={cn(inputClass, 'font-semibold')} />
       </Field>
@@ -233,6 +234,6 @@ export function WaitingDetail(props: {
           {t("common.delete")}
         </button>
       </div>
-    </aside>
+    </ResizableSidePanel>
   )
 }

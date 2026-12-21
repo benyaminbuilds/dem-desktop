@@ -26,7 +26,7 @@ import { inboxAction, inboxLoader } from './inboxRoute'
 function mount() {
   const router = createMemoryRouter(
     [
-      { path: '/inbox', loader: inboxLoader, action: inboxAction, Component: InboxPage },
+      { path: '/inbox', loader: inboxLoader, action: inboxAction, HydrateFallback: () => null, Component: InboxPage },
       { path: '/trash', Component: () => <h1>Trash page</h1> },
     ],
     { initialEntries: ['/inbox'] },

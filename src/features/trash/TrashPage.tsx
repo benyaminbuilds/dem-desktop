@@ -7,6 +7,7 @@ import { daysLeft, groupTrash } from '@/core/trash/logic'
 import type { TrashDestination, TrashKind, TrashRow } from '@/core/trash/types'
 import { Segmented, SectionLabel, inputClass, outlineButton } from '@/features/inbox/ui'
 import { UndoBar } from '@/features/shared/UndoBar'
+import { ResizableSidePanel } from '@/features/shared/ResizableSidePanel'
 import { useRun } from '@/features/shared/useRun'
 import { cn } from '@/lib/utils'
 import { trashRepository as repo } from '@/platform/trashRepository'
@@ -130,7 +131,7 @@ export function TrashPage() {
   const filterOptions = FILTER_VALUES.map((value) => ({ value, label: t(FILTER_LABEL_KEYS[value]) }))
 
   return (
-    <main className="flex min-w-0 flex-1">
+    <main className="flex h-full min-h-0 min-w-0 flex-1">
       <section aria-label={t("trash.pageLabel")} className="relative flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-8">
         <button type="button" onClick={() => navigate('/inbox')} className="flex min-h-11 w-fit cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-sm text-muted-foreground">
           <ArrowLeft size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -174,7 +175,7 @@ export function TrashPage() {
       </section>
 
       {selected && (
-        <aside aria-label={t("trash.deletedItem")} className="flex w-[400px] flex-none flex-col gap-[18px] overflow-y-auto border-s border-border bg-card p-6">
+        <ResizableSidePanel label={t("trash.deletedItem")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
           <div className="flex flex-col gap-1">
             <SectionLabel>{t("trash.deletedItem")}</SectionLabel>
             <h2 className="m-0 text-base font-semibold [overflow-wrap:anywhere]">{selected.title}</h2>
@@ -222,7 +223,7 @@ export function TrashPage() {
               <button type="button" className={cn(outlineButton, 'justify-center')} onClick={() => setConfirm('delete')}>{t("trash.deleteNow")}</button>
             )}
           </div>
-        </aside>
+        </ResizableSidePanel>
       )}
     </main>
   )

@@ -21,7 +21,7 @@ import { trashLoader } from './trashRoute'
 
 function mount() {
   const router = createMemoryRouter(
-    [{ path: '/trash', loader: trashLoader, Component: TrashPage }, { path: '/inbox', Component: () => <h1>Inbox page</h1> }],
+    [{ path: '/trash', loader: trashLoader, HydrateFallback: () => null, Component: TrashPage }, { path: '/inbox', Component: () => <h1>Inbox page</h1> }],
     { initialEntries: ['/trash'] },
   )
   render(<RouterProvider router={router} />)
