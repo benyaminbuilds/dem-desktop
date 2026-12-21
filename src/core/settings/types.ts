@@ -11,6 +11,9 @@ export interface Settings {
   "timer.sessions_before_long_break": number;
   "timer.auto_start_breaks": boolean;
   "timer.auto_start_focus": boolean;
+  "timer.show_floating_on_close": boolean;
+  "timer.show_mini_on_close": boolean;
+  "timer.show_next_actions_on_close": boolean;
   "appearance.theme": ThemeSetting;
   "appearance.language": LanguageSetting;
   "notifications.desktop": boolean;

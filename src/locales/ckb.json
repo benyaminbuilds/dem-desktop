@@ -87,7 +87,16 @@
     "chooseLanguageError": "سیستەم، English، 中文، Español، کوردیی سۆرانی یان فارسی هەڵبژێرە",
     "somethingWentWrong": "هەڵەیەک ڕوویدا. دووبارە هەوڵ بدەرەوە",
     "numberWhole": "{{label}} دەبێت ژمارەیەکی تەواو بێت",
-    "numberRange": "{{label}} دەبێت لە نێوان {{min}} و {{max}} {{unit}} بێت"
+    "numberRange": "{{label}} دەبێت لە نێوان {{min}} و {{max}} {{unit}} بێت",
+    "showFloatingOnClose": "کاتیژمێری هەڵواسراو",
+    "showFloatingOnCloseDescription": "پەنجەرەی کاتیژمێری هەڵواسراو پیشان بدە",
+    "showMiniOnClose": "کاتیژمێری بچووک",
+    "showMiniOnCloseDescription": "پەنجەرەی کاتیژمێری بچووک پیشان بدە",
+    "showNextActionsOnClose": "کردارەکانی داهاتوو",
+    "showNextActionsOnCloseDescription": "پەنجەرەی کردارەکانی داهاتووی هەڵواسراو پیشان بدە",
+    "closeWindowSettingsTitle": "دوای داخستنی پەنجەرەی سەرەکی",
+    "closeWindowSettingsDescription": "ئەو پەنجەرە هەڵواسرانە هەڵبژێرە کە لە کاتی کارکردنی کاتیژمێردا کراوە دەمێننەوە.",
+    "noWindowsSelected": "هیچ پەنجەرەیەک هەڵنەبژێردراوە"
   },
   "timer": {
     "start": "دەست پێ بکە",

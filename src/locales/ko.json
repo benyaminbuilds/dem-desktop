@@ -87,7 +87,16 @@
     "chooseLanguageError": "시스템, 영어, 중국어, 스페인어, 소라니 쿠르드어 또는 페르시아어 중에서 선택하세요",
     "somethingWentWrong": "문제가 발생했습니다. 다시 시도하세요",
     "numberWhole": "{{label}}은(는) 정수여야 합니다",
-    "numberRange": "{{label}}은(는) {{min}}에서 {{max}} {{unit}} 사이여야 합니다"
+    "numberRange": "{{label}}은(는) {{min}}에서 {{max}} {{unit}} 사이여야 합니다",
+    "showFloatingOnClose": "플로팅 타이머",
+    "showFloatingOnCloseDescription": "플로팅 타이머 창 표시",
+    "showMiniOnClose": "미니 타이머",
+    "showMiniOnCloseDescription": "간결한 미니 타이머 팝오버 표시",
+    "showNextActionsOnClose": "다음 작업",
+    "showNextActionsOnCloseDescription": "다음 작업 플로팅 창 표시",
+    "closeWindowSettingsTitle": "기본 창을 닫은 후",
+    "closeWindowSettingsDescription": "타이머가 실행되는 동안 열어 둘 플로팅 창을 선택하세요.",
+    "noWindowsSelected": "선택된 창 없음"
   },
   "timer": {
     "start": "시작",

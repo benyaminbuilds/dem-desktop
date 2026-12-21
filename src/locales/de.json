@@ -87,7 +87,16 @@
     "chooseLanguageError": "Wählen Sie System, Englisch, Chinesisch, Spanisch, Sorani-Kurdisch oder Persisch",
     "somethingWentWrong": "Etwas ist schief gelaufen. Versuchen Sie es erneut",
     "numberWhole": "{{label}} muss eine ganze Zahl sein",
-    "numberRange": "{{label}} muss zwischen {{min}} und {{max}} {{unit}} liegen"
+    "numberRange": "{{label}} muss zwischen {{min}} und {{max}} {{unit}} liegen",
+    "showFloatingOnClose": "Schwebender Timer",
+    "showFloatingOnCloseDescription": "Das Fenster mit dem schwebenden Timer anzeigen",
+    "showMiniOnClose": "Mini-Timer",
+    "showMiniOnCloseDescription": "Das kompakte Mini-Timer-Fenster anzeigen",
+    "showNextActionsOnClose": "Nächste Aufgaben",
+    "showNextActionsOnCloseDescription": "Das schwebende Fenster mit den nächsten Aufgaben anzeigen",
+    "closeWindowSettingsTitle": "Nach dem Schließen des Hauptfensters",
+    "closeWindowSettingsDescription": "Wähle, welche schwebenden Fenster während des Timers geöffnet bleiben.",
+    "noWindowsSelected": "Keine Fenster ausgewählt"
   },
   "timer": {
     "start": "Start",

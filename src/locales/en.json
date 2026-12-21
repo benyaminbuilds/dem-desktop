@@ -76,6 +76,8 @@
     "startBreaksDescription": "Begin the break when a session ends",
     "startFocusAutomatically": "Start focus automatically",
     "startFocusDescription": "Begin the next session when a break ends",
+    "showFloatingOnClose": "Floating timer",
+    "showFloatingOnCloseDescription": "Show the floating timer window",
     "desktopNotification": "Desktop notification",
     "desktopNotificationDescription": "Tell me when a session or break ends",
     "sound": "Sound",
@@ -87,7 +89,14 @@
     "chooseLanguageError": "Choose System, English, Chinese, Spanish, Sorani Kurdish or Persian",
     "somethingWentWrong": "Something went wrong. Try again",
     "numberWhole": "{{label}} must be a whole number",
-    "numberRange": "{{label}} must be between {{min}} and {{max}} {{unit}}"
+    "numberRange": "{{label}} must be between {{min}} and {{max}} {{unit}}",
+    "showMiniOnClose": "Mini timer",
+    "showMiniOnCloseDescription": "Show the compact mini timer popover",
+    "showNextActionsOnClose": "Next actions",
+    "showNextActionsOnCloseDescription": "Show your floating next actions window",
+    "closeWindowSettingsTitle": "After closing the main window",
+    "closeWindowSettingsDescription": "Choose which floating windows stay open while your timer runs.",
+    "noWindowsSelected": "No windows selected"
   },
   "timer": {
     "start": "Start",

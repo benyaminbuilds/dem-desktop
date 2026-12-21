@@ -87,7 +87,16 @@
     "chooseLanguageError": "Scegli Sistema, inglese, cinese, spagnolo, sorani Curdo o persiano",
     "somethingWentWrong": "Qualcosa è andato storto. Riprova",
     "numberWhole": "{{label}} deve essere un numero intero",
-    "numberRange": "{{label}} deve essere compreso tra {{min}} e {{max}} {{unit}}"
+    "numberRange": "{{label}} deve essere compreso tra {{min}} e {{max}} {{unit}}",
+    "showFloatingOnClose": "Timer mobile",
+    "showFloatingOnCloseDescription": "Mostra la finestra del timer mobile",
+    "showMiniOnClose": "Mini timer",
+    "showMiniOnCloseDescription": "Mostra il pannello compatto del mini timer",
+    "showNextActionsOnClose": "Prossime azioni",
+    "showNextActionsOnCloseDescription": "Mostra la finestra mobile delle prossime azioni",
+    "closeWindowSettingsTitle": "Dopo aver chiuso la finestra principale",
+    "closeWindowSettingsDescription": "Scegli quali finestre mobili restano aperte mentre il timer è in esecuzione.",
+    "noWindowsSelected": "Nessuna finestra selezionata"
   },
   "timer": {
     "start": "Inizia",

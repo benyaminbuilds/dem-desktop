@@ -87,7 +87,16 @@
     "chooseLanguageError": "اختر النظام أو الإنجليزية أو الصينية أو الإسبانية أو السورانية الكردية أو الفارسية",
     "somethingWentWrong": "حدث خطأ ما. حاول مرة أخرى",
     "numberWhole": "{{label}} يجب أن يكون رقمًا صحيحًا",
-    "numberRange": "{{label}} يجب أن يكون بين {{min}} و {{max}} {{unit}}"
+    "numberRange": "{{label}} يجب أن يكون بين {{min}} و {{max}} {{unit}}",
+    "showFloatingOnClose": "المؤقت العائم",
+    "showFloatingOnCloseDescription": "إظهار نافذة المؤقت العائم",
+    "showMiniOnClose": "المؤقت المصغر",
+    "showMiniOnCloseDescription": "إظهار نافذة المؤقت المصغر",
+    "showNextActionsOnClose": "الإجراءات التالية",
+    "showNextActionsOnCloseDescription": "إظهار نافذة الإجراءات التالية العائمة",
+    "closeWindowSettingsTitle": "بعد إغلاق النافذة الرئيسية",
+    "closeWindowSettingsDescription": "اختر النوافذ العائمة التي تبقى مفتوحة أثناء تشغيل المؤقت.",
+    "noWindowsSelected": "لم يتم تحديد نوافذ"
   },
   "timer": {
     "start": "بدء",

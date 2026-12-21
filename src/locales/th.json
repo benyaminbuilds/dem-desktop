@@ -87,7 +87,16 @@
     "chooseLanguageError": "เลือกระบบ อังกฤษ จีน สเปน โซรานีเคิร์ดหรือเปอร์เซีย",
     "somethingWentWrong": "มีบางอย่างผิดปกติ ลองอีกครั้ง",
     "numberWhole": "{{label}} ต้องเป็นจำนวนเต็ม",
-    "numberRange": "{{label}} ต้องอยู่ระหว่าง {{min}} ถึง {{max}} {{unit}}"
+    "numberRange": "{{label}} ต้องอยู่ระหว่าง {{min}} ถึง {{max}} {{unit}}",
+    "showFloatingOnClose": "ตัวจับเวลาแบบลอย",
+    "showFloatingOnCloseDescription": "แสดงหน้าต่างตัวจับเวลาแบบลอย",
+    "showMiniOnClose": "ตัวจับเวลาขนาดเล็ก",
+    "showMiniOnCloseDescription": "แสดงหน้าต่างตัวจับเวลาขนาดเล็กแบบกะทัดรัด",
+    "showNextActionsOnClose": "งานถัดไป",
+    "showNextActionsOnCloseDescription": "แสดงหน้าต่างงานถัดไปแบบลอย",
+    "closeWindowSettingsTitle": "หลังจากปิดหน้าต่างหลัก",
+    "closeWindowSettingsDescription": "เลือกหน้าต่างแบบลอยที่จะเปิดค้างไว้ขณะที่ตัวจับเวลาทำงาน",
+    "noWindowsSelected": "ไม่ได้เลือกหน้าต่าง"
   },
   "timer": {
     "start": "เริ่ม",

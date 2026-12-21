@@ -87,7 +87,16 @@
     "chooseLanguageError": "请选择跟随系统、英语、中文、西班牙语、索拉尼库尔德语或波斯语",
     "somethingWentWrong": "出了点问题，请重试",
     "numberWhole": "{{label}}必须是整数",
-    "numberRange": "{{label}}必须介于 {{min}} 和 {{max}} {{unit}} 之间"
+    "numberRange": "{{label}}必须介于 {{min}} 和 {{max}} {{unit}} 之间",
+    "showFloatingOnClose": "悬浮计时器",
+    "showFloatingOnCloseDescription": "显示悬浮计时器窗口",
+    "showMiniOnClose": "迷你计时器",
+    "showMiniOnCloseDescription": "显示精简的迷你计时器弹出窗口",
+    "showNextActionsOnClose": "下一步行动",
+    "showNextActionsOnCloseDescription": "显示下一步行动悬浮窗口",
+    "closeWindowSettingsTitle": "关闭主窗口后",
+    "closeWindowSettingsDescription": "选择计时器运行时要保持打开的悬浮窗口。",
+    "noWindowsSelected": "未选择窗口"
   },
   "timer": {
     "start": "开始",

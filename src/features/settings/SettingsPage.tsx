@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "@/app/i18n";
 import { useTheme, setTheme } from "@/app/theme";
 import { updateSetting, useSettings } from "@/app/settingsStore";
@@ -10,7 +10,9 @@ import { Segmented, inputClass } from "@/features/inbox/ui";
 import { cn } from "@/lib/utils";
 import { isSupportedLocale } from "@/locales/registry";
 
-type SwitchKey = "timer.auto_start_breaks" | "timer.auto_start_focus" | "notifications.desktop" | "notifications.sound";
+type SwitchKey = "timer.auto_start_breaks" | "timer.auto_start_focus" | "timer.show_floating_on_close" | "timer.show_mini_on_close" | "timer.show_next_actions_on_close" | "notifications.desktop" | "notifications.sound";
+const WINDOW_KEYS = { floating: "floating", mini: "mini", nextActions: "nextActions" } as const;
+const DROPDOWN_CHEVRON = "⌄";
 
 const LABEL_KEYS: Record<NumberSettingKey, "settings.focusLength" | "settings.shortBreak" | "settings.longBreak" | "settings.sessionsBeforeLongBreak"> = {
   "timer.focus_minutes": "settings.focusLength",
@@ -141,6 +143,69 @@ function Row(props: { title: string; description: string; children: ReactNode; e
   );
 }
 
+function FloatingWindowPicker(props: {
+  selected: string[];
+  options: { key: string; label: string }[];
+  summary: string;
+  onToggle: (key: string, checked: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        type="button"
+        aria-label={props.summary}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-11 min-w-40 items-center justify-between gap-3 rounded-[10px] border border-border bg-card px-3.5 text-sm text-foreground hover:bg-muted"
+      >
+        <span>{props.summary}</span>
+        <span aria-hidden="true" className={`text-xs text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}>{DROPDOWN_CHEVRON}</span>
+      </button>
+      {open && (
+        <div role="group" aria-label={props.summary} className="absolute end-0 top-full z-30 mt-1.5 w-64 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg">
+          {props.options.map((option) => {
+            const selected = props.selected.includes(option.key);
+            return (
+              <label
+                key={option.key}
+                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm hover:bg-muted"
+              >
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={(event) => props.onToggle(option.key, event.target.checked)}
+                  className="size-4 accent-foreground"
+                />
+                <span>{option.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** A whole number of minutes or sessions. Saved when you leave the field or press Enter. */
 function NumberRow(props: { settingKey: NumberSettingKey; description: string; settings: Settings }) {
   const { t } = useTranslation();
@@ -228,6 +293,23 @@ export function SettingsPage() {
     </Row>
   );
 
+  const floatingWindowOptions = [
+    { key: WINDOW_KEYS.floating, label: t("settings.showFloatingOnClose") },
+    { key: WINDOW_KEYS.mini, label: t("settings.showMiniOnClose") },
+    { key: WINDOW_KEYS.nextActions, label: t("settings.showNextActionsOnClose") },
+  ];
+  const selectedWindowKeys = [
+    ...(settings["timer.show_floating_on_close"] ? [WINDOW_KEYS.floating] : []),
+    ...(settings["timer.show_mini_on_close"] ? [WINDOW_KEYS.mini] : []),
+    ...(settings["timer.show_next_actions_on_close"] ? [WINDOW_KEYS.nextActions] : []),
+  ];
+  const selectedWindowNames = floatingWindowOptions
+    .filter((option) => selectedWindowKeys.includes(option.key))
+    .map((option) => option.label);
+  const floatingWindowSummary = selectedWindowNames.length
+    ? selectedWindowNames.join(", ")
+    : t("settings.noWindowsSelected");
+
   return (
     <div className="flex min-h-full">
       <nav aria-label={t("settings.title")} className="sticky top-0 flex h-fit w-60 flex-none flex-col gap-0.5 self-start px-4 py-8">
@@ -264,6 +346,21 @@ export function SettingsPage() {
           <NumberRow settingKey="timer.sessions_before_long_break" description="" settings={settings} />
           {toggle("timer.auto_start_breaks", t("settings.startBreaksAutomatically"), t("settings.startBreaksDescription"))}
           {toggle("timer.auto_start_focus", t("settings.startFocusAutomatically"), t("settings.startFocusDescription"))}
+          <Row title={t("settings.closeWindowSettingsTitle")} description={t("settings.closeWindowSettingsDescription")}>
+            <FloatingWindowPicker
+              summary={floatingWindowSummary}
+              selected={selectedWindowKeys}
+              options={floatingWindowOptions}
+              onToggle={(key, on) => {
+                const settingKey = key === WINDOW_KEYS.floating
+                  ? "timer.show_floating_on_close"
+                  : key === WINDOW_KEYS.mini
+                    ? "timer.show_mini_on_close"
+                    : "timer.show_next_actions_on_close";
+                void save(() => updateSetting(settingKey, on));
+              }}
+            />
+          </Row>
         </section>
 
         <section id="appearance" aria-labelledby="appearance-title" className="flex scroll-mt-8 flex-col">

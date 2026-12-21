@@ -87,7 +87,16 @@
     "chooseLanguageError": "सिस्टम चुनें, अंग्रेजी, चीनी, स्पेनिश, सोरानी कुर्द या फ़ारसी",
     "somethingWentWrong": "कुछ ग़लत हो गया. पुनः प्रयास करें",
     "numberWhole": "{{label}} एक पूर्ण संख्या होनी चाहिए",
-    "numberRange": "{{label}} {{min}} और {{max}} {{unit}} के बीच होनी चाहिए"
+    "numberRange": "{{label}} {{min}} और {{max}} {{unit}} के बीच होनी चाहिए",
+    "showFloatingOnClose": "फ़्लोटिंग टाइमर",
+    "showFloatingOnCloseDescription": "फ़्लोटिंग टाइमर विंडो दिखाएँ",
+    "showMiniOnClose": "मिनी टाइमर",
+    "showMiniOnCloseDescription": "कॉम्पैक्ट मिनी टाइमर पॉपओवर दिखाएँ",
+    "showNextActionsOnClose": "अगले काम",
+    "showNextActionsOnCloseDescription": "अगले कामों की फ़्लोटिंग विंडो दिखाएँ",
+    "closeWindowSettingsTitle": "मुख्य विंडो बंद करने के बाद",
+    "closeWindowSettingsDescription": "चुनें कि टाइमर चलते समय कौन-सी फ़्लोटिंग विंडो खुली रहें।",
+    "noWindowsSelected": "कोई विंडो चयनित नहीं"
   },
   "timer": {
     "start": "शुरू करें",

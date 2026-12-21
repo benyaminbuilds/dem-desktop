@@ -87,7 +87,16 @@
     "chooseLanguageError": "سیستم، English، 中文، Español، کوردیی سۆرانی یا فارسی را انتخاب کنید",
     "somethingWentWrong": "مشکلی پیش آمد. دوباره تلاش کنید",
     "numberWhole": "{{label}} باید عددی صحیح باشد",
-    "numberRange": "{{label}} باید بین {{min}} و {{max}} {{unit}} باشد"
+    "numberRange": "{{label}} باید بین {{min}} و {{max}} {{unit}} باشد",
+    "showFloatingOnClose": "تایمر شناور",
+    "showFloatingOnCloseDescription": "نمایش پنجرهٔ تایمر شناور",
+    "showMiniOnClose": "تایمر کوچک",
+    "showMiniOnCloseDescription": "نمایش پنجرهٔ جمع‌وجور تایمر کوچک",
+    "showNextActionsOnClose": "کارهای بعدی",
+    "showNextActionsOnCloseDescription": "نمایش پنجرهٔ شناور کارهای بعدی",
+    "closeWindowSettingsTitle": "پس از بستن پنجرهٔ اصلی",
+    "closeWindowSettingsDescription": "انتخاب کنید کدام پنجره‌های شناور هنگام اجرای تایمر باز بمانند.",
+    "noWindowsSelected": "هیچ پنجره‌ای انتخاب نشده"
   },
   "timer": {
     "start": "شروع",

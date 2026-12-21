@@ -87,7 +87,16 @@
     "chooseLanguageError": "[Çħøøşëë Şýşţëëm, Ëñğľîîşħ, Çħîîñëëşëë, Ëşþååñøøľ, Şøøŕååñîî øøŕ Þëëŕşîîååñ]",
     "somethingWentWrong": "[Şøømëëţħîîñğ ŵëëñţ ŵŕøøñğ. Ţŕý ååğååîîñ]",
     "numberWhole": "[{{label}} mŭüşţ ɓëë åå ŵħøøľëë ñüümɓëëŕ]",
-    "numberRange": "[{{label}} mŭüşţ ɓëë ɓëëţŵëëëñ {{min}} ååñđ {{max}} {{unit}}]"
+    "numberRange": "[{{label}} mŭüşţ ɓëë ɓëëţŵëëëñ {{min}} ååñđ {{max}} {{unit}}]",
+    "showFloatingOnClose": "[ƒľøøååţîîñğ ţîîmëëŕ]",
+    "showFloatingOnCloseDescription": "[Şħøŵ ţħëë ƒľøøååţîîñğ ţîîmëëŕ ŵîîñđøøŵ]",
+    "showMiniOnClose": "[mîîñîî ţîîmëëŕ]",
+    "showMiniOnCloseDescription": "[Şħøŵ ţħëë çøømþååçţ mîîñîî ţîîmëëŕ þøøþøøvëë]",
+    "showNextActionsOnClose": "[ñëëxţ ååçţîîøøñş]",
+    "showNextActionsOnCloseDescription": "[Şħøŵ ýöøøŕ ƒľøøååţîîñğ ñëëxţ ååçţîîøøñş ŵîîñđøøŵ]",
+    "closeWindowSettingsTitle": "[Ååƒţëëŕ çľøøşîîñğ ţħëë mååîîñ ŵîîñđøøŵ]",
+    "closeWindowSettingsDescription": "[Çħøøşëë ŵħîîçħ ƒľøøååţîîñğ ŵîîñđøøŵş şţååý øøþëëñ ŵħîîľëë ýöøøŕ ţîîmëëŕ ŕüüş.]",
+    "noWindowsSelected": "[Ñøø ŵîîñđøøŵş şëëľëëçţëëđ]"
   },
   "timer": {
     "start": "[Şţååŕţ]",

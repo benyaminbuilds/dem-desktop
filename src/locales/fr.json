@@ -87,7 +87,16 @@
     "chooseLanguageError": "Choisissez Système, Anglais, Chinois, Espagnol, Sorani, Kurde ou Persan",
     "somethingWentWrong": "Quelque chose s'est mal passé. Réessayez",
     "numberWhole": "{{label}} doit être un nombre entier",
-    "numberRange": "{{label}} doit être compris entre {{min}} et {{max}} {{unit}}"
+    "numberRange": "{{label}} doit être compris entre {{min}} et {{max}} {{unit}}",
+    "showFloatingOnClose": "Minuteur flottant",
+    "showFloatingOnCloseDescription": "Afficher la fenêtre du minuteur flottant",
+    "showMiniOnClose": "Mini minuteur",
+    "showMiniOnCloseDescription": "Afficher la fenêtre compacte du mini minuteur",
+    "showNextActionsOnClose": "Prochaines actions",
+    "showNextActionsOnCloseDescription": "Afficher la fenêtre flottante des prochaines actions",
+    "closeWindowSettingsTitle": "Après la fermeture de la fenêtre principale",
+    "closeWindowSettingsDescription": "Choisissez les fenêtres flottantes qui restent ouvertes pendant le fonctionnement du minuteur.",
+    "noWindowsSelected": "Aucune fenêtre sélectionnée"
   },
   "timer": {
     "start": "Démarrer",

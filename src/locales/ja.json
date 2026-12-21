@@ -87,7 +87,16 @@
     "chooseLanguageError": "システム、英語、中国語、スペイン語、ソラニ クルド語、またはペルシア語を選択します",
     "somethingWentWrong": "何か問題が発生しました。",
     "numberWhole": "{{label}} は整数でなければなりません",
-    "numberRange": "{{label}} は {{min}} と {{max}} {{unit}} の間にある必要があります"
+    "numberRange": "{{label}} は {{min}} と {{max}} {{unit}} の間にある必要があります",
+    "showFloatingOnClose": "フローティングタイマー",
+    "showFloatingOnCloseDescription": "フローティングタイマーのウィンドウを表示",
+    "showMiniOnClose": "ミニタイマー",
+    "showMiniOnCloseDescription": "コンパクトなミニタイマーのポップオーバーを表示",
+    "showNextActionsOnClose": "次のアクション",
+    "showNextActionsOnCloseDescription": "次のアクションのフローティングウィンドウを表示",
+    "closeWindowSettingsTitle": "メインウィンドウを閉じた後",
+    "closeWindowSettingsDescription": "タイマーの実行中に表示するフローティングウィンドウを選択します。",
+    "noWindowsSelected": "ウィンドウが選択されていません"
   },
   "timer": {
     "start": "開始",

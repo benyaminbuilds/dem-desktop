@@ -87,7 +87,16 @@
     "chooseLanguageError": "Выберите «Система», английский, китайский, испанский, курдский или персидский сорани",
     "somethingWentWrong": "Что-то пошло не так. Повторите попытку",
     "numberWhole": "{{label}} должно быть целым числом",
-    "numberRange": "{{label}} должно быть между {{min}} и {{max}} {{unit}}"
+    "numberRange": "{{label}} должно быть между {{min}} и {{max}} {{unit}}",
+    "showFloatingOnClose": "Плавающий таймер",
+    "showFloatingOnCloseDescription": "Показывать окно плавающего таймера",
+    "showMiniOnClose": "Мини-таймер",
+    "showMiniOnCloseDescription": "Показывать компактное окно мини-таймера",
+    "showNextActionsOnClose": "Следующие задачи",
+    "showNextActionsOnCloseDescription": "Показывать плавающее окно со следующими задачами",
+    "closeWindowSettingsTitle": "После закрытия главного окна",
+    "closeWindowSettingsDescription": "Выберите, какие плавающие окна останутся открытыми, пока работает таймер.",
+    "noWindowsSelected": "Окна не выбраны"
   },
   "timer": {
     "start": "Начать",

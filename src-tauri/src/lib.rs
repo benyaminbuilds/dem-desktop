@@ -61,7 +61,28 @@ pub fn run() {
                     // A session is running: keep it going in the background.
                     api.prevent_close();
                     let _ = window.hide();
-                    tray::show_mini(app);
+                    let show_floating = app.state::<Arc<db::Db>>().with(|conn| {
+                        Ok(db::settings::get_bool(
+                            conn,
+                            "timer.show_floating_on_close",
+                            true,
+                        ))
+                    }).unwrap_or(true);
+                    if show_floating {
+                        tray::show_mini(app);
+                    }
+                    let show_popover = app.state::<Arc<db::Db>>().with(|conn| {
+                        Ok(db::settings::get_bool(conn, "timer.show_mini_on_close", false))
+                    }).unwrap_or(false);
+                    if show_popover {
+                        let _ = popover::show(app);
+                    }
+                    let show_next_actions = app.state::<Arc<db::Db>>().with(|conn| {
+                        Ok(db::settings::get_bool(conn, "timer.show_next_actions_on_close", false))
+                    }).unwrap_or(false);
+                    if show_next_actions {
+                        let _ = next_actions_window::show_next_actions_window(app.clone());
+                    }
                 } else {
                     app.exit(0);
                 }

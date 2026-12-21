@@ -87,7 +87,16 @@
     "chooseLanguageError": "Pilih Sistem, Bahasa Inggris, China, Spanyol, Kurdi Sorani, atau Persia",
     "somethingWentWrong": "Ada yang tidak beres. Coba lagi",
     "numberWhole": "{{label}} harus berupa bilangan bulat",
-    "numberRange": "{{label}} harus antara {{min}} dan {{max}} {{unit}}"
+    "numberRange": "{{label}} harus antara {{min}} dan {{max}} {{unit}}",
+    "showFloatingOnClose": "Timer mengambang",
+    "showFloatingOnCloseDescription": "Tampilkan jendela timer mengambang",
+    "showMiniOnClose": "Timer mini",
+    "showMiniOnCloseDescription": "Tampilkan popover timer mini yang ringkas",
+    "showNextActionsOnClose": "Tindakan berikutnya",
+    "showNextActionsOnCloseDescription": "Tampilkan jendela tindakan berikutnya yang mengambang",
+    "closeWindowSettingsTitle": "Setelah jendela utama ditutup",
+    "closeWindowSettingsDescription": "Pilih jendela mengambang yang tetap terbuka selama timer berjalan.",
+    "noWindowsSelected": "Tidak ada jendela yang dipilih"
   },
   "timer": {
     "start": "Mulai",

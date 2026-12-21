@@ -167,6 +167,30 @@ describe("switches", () => {
   });
 });
 
+describe("floating windows", () => {
+  it("keeps the hover style independent from selection and saves changes", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPage />);
+
+    await user.click(screen.getByRole("button", { name: "Floating timer" }));
+    const option = screen.getByRole("checkbox", { name: "Mini timer" }) as HTMLInputElement;
+    expect(option.checked).toBe(false);
+    expect(option.parentElement?.classList.contains("bg-muted")).toBe(false);
+    expect(option.parentElement?.classList.contains("hover:bg-muted")).toBe(true);
+
+    await user.click(option);
+    expect(option.checked).toBe(true);
+    expect(option.parentElement?.classList.contains("bg-muted")).toBe(false);
+    expect(option.parentElement?.classList.contains("hover:bg-muted")).toBe(true);
+    await waitFor(() => expect(repo.set).toHaveBeenCalledWith("timer.show_mini_on_close", "true"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Floating timer, Mini timer" })).toBeTruthy());
+
+    await user.click(screen.getByRole("checkbox", { name: "Floating timer" }));
+    await user.click(option);
+    await waitFor(() => expect(screen.getByRole("button", { name: "No windows selected" })).toBeTruthy());
+  });
+});
+
 describe("Appearance", () => {
   it("offers Light, Dark and System, in that order, with the current one pressed", () => {
     render(<SettingsPage />);

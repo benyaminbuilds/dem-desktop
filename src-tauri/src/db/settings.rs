@@ -28,6 +28,9 @@ const SETTINGS: &[(&str, Kind)] = &[
     ("timer.sessions_before_long_break", Kind::Int(1, 12)),
     ("timer.auto_start_breaks", Kind::Bool),
     ("timer.auto_start_focus", Kind::Bool),
+    ("timer.show_floating_on_close", Kind::Bool),
+    ("timer.show_mini_on_close", Kind::Bool),
+    ("timer.show_next_actions_on_close", Kind::Bool),
     (
         "appearance.theme",
         Kind::Choice(&["system", "light", "dark"]),

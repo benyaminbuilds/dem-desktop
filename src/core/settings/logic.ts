@@ -9,6 +9,9 @@ export const DEFAULT_SETTINGS: Settings = {
   "timer.sessions_before_long_break": 4,
   "timer.auto_start_breaks": true,
   "timer.auto_start_focus": false,
+  "timer.show_floating_on_close": true,
+  "timer.show_mini_on_close": false,
+  "timer.show_next_actions_on_close": false,
   "appearance.theme": "system",
   "appearance.language": "system",
   "notifications.desktop": true,
@@ -63,13 +66,16 @@ export function parseSettings(raw: Record<string, string>): Settings {
     const n = parseWholeNumber(raw[key] ?? "");
     if (n !== null && validate(key, n) === null) out[key] = n;
   };
-  const flag = (key: "timer.auto_start_breaks" | "timer.auto_start_focus" | "notifications.desktop" | "notifications.sound") => {
+  const flag = (key: "timer.auto_start_breaks" | "timer.auto_start_focus" | "timer.show_floating_on_close" | "timer.show_mini_on_close" | "timer.show_next_actions_on_close" | "notifications.desktop" | "notifications.sound") => {
     if (raw[key] === "true") out[key] = true;
     else if (raw[key] === "false") out[key] = false;
   };
   (Object.keys(LIMITS) as NumberSettingKey[]).forEach(number);
   flag("timer.auto_start_breaks");
   flag("timer.auto_start_focus");
+  flag("timer.show_floating_on_close");
+  flag("timer.show_mini_on_close");
+  flag("timer.show_next_actions_on_close");
   flag("notifications.desktop");
   flag("notifications.sound");
   const theme = raw["appearance.theme"];

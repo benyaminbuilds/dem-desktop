@@ -87,7 +87,16 @@
     "chooseLanguageError": "Escolha Sistema, Inglês, Chinês, Espanhol, Sorani Curdo ou Persa",
     "somethingWentWrong": "Algo deu errado. Tente novamente",
     "numberWhole": "{{label}} deve ser um número inteiro",
-    "numberRange": "{{label}} deve estar entre {{min}} e {{max}} {{unit}}"
+    "numberRange": "{{label}} deve estar entre {{min}} e {{max}} {{unit}}",
+    "showFloatingOnClose": "Temporizador flutuante",
+    "showFloatingOnCloseDescription": "Mostrar a janela do temporizador flutuante",
+    "showMiniOnClose": "Mini temporizador",
+    "showMiniOnCloseDescription": "Mostrar o painel compacto do mini temporizador",
+    "showNextActionsOnClose": "Próximas ações",
+    "showNextActionsOnCloseDescription": "Mostrar a janela flutuante das próximas ações",
+    "closeWindowSettingsTitle": "Depois de fechar a janela principal",
+    "closeWindowSettingsDescription": "Escolha quais janelas flutuantes ficam abertas enquanto o temporizador estiver em execução.",
+    "noWindowsSelected": "Nenhuma janela selecionada"
   },
   "timer": {
     "start": "Iniciar",

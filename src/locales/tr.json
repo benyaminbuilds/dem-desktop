@@ -87,7 +87,16 @@
     "chooseLanguageError": "Sistem, İngilizce, Çince, İspanyolca, Sorani Kürtçesi veya Farsça'yı seçin",
     "somethingWentWrong": "Bir şeyler ters gitti. Tekrar deneyin",
     "numberWhole": "{{label}} bir tam sayı olmalıdır",
-    "numberRange": "{{label}} {{min}} ile {{max}} arasında olmalıdır {{unit}}"
+    "numberRange": "{{label}} {{min}} ile {{max}} arasında olmalıdır {{unit}}",
+    "showFloatingOnClose": "Kayan zamanlayıcı",
+    "showFloatingOnCloseDescription": "Kayan zamanlayıcı penceresini göster",
+    "showMiniOnClose": "Mini zamanlayıcı",
+    "showMiniOnCloseDescription": "Kompakt mini zamanlayıcı penceresini göster",
+    "showNextActionsOnClose": "Sıradaki işler",
+    "showNextActionsOnCloseDescription": "Sıradaki işler kayan penceresini göster",
+    "closeWindowSettingsTitle": "Ana pencere kapatıldıktan sonra",
+    "closeWindowSettingsDescription": "Zamanlayıcı çalışırken hangi kayan pencerelerin açık kalacağını seçin.",
+    "noWindowsSelected": "Pencere seçilmedi"
   },
   "timer": {
     "start": "Başlat",
