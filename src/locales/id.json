@@ -666,7 +666,9 @@
       "insertMenu": "Sisipkan…",
       "smallerText": "Perkecil teks",
       "largerText": "Perbesar teks",
-      "bodyMode": "Isi catatan"
+      "bodyMode": "Isi catatan",
+      "enterWritingMode": "Perluas area menulis",
+      "exitWritingMode": "Keluar dari mode menulis"
     }
   },
   "quickCapture": {

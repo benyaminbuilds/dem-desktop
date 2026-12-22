@@ -666,7 +666,9 @@
       "insertMenu": "डालें…",
       "smallerText": "पाठ छोटा करें",
       "largerText": "पाठ बड़ा करें",
-      "bodyMode": "नोट का मुख्य भाग"
+      "bodyMode": "नोट का मुख्य भाग",
+      "enterWritingMode": "लेखन क्षेत्र बड़ा करें",
+      "exitWritingMode": "लेखन मोड से बाहर निकलें"
     }
   },
   "quickCapture": {

@@ -666,7 +666,9 @@
       "insertMenu": "Insertar…",
       "smallerText": "Reducir tamaño del texto",
       "largerText": "Aumentar tamaño del texto",
-      "bodyMode": "Cuerpo de la nota"
+      "bodyMode": "Cuerpo de la nota",
+      "enterWritingMode": "Ampliar el área de escritura",
+      "exitWritingMode": "Salir del modo de escritura"
     }
   },
   "quickCapture": {

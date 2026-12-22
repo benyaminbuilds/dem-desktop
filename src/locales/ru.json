@@ -666,7 +666,9 @@
       "insertMenu": "Вставить…",
       "smallerText": "Уменьшить текст",
       "largerText": "Увеличить текст",
-      "bodyMode": "Тело заметки"
+      "bodyMode": "Тело заметки",
+      "enterWritingMode": "Развернуть область для письма",
+      "exitWritingMode": "Выйти из режима письма"
     }
   },
   "quickCapture": {

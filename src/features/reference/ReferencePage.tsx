@@ -34,6 +34,7 @@ export function ReferencePage() {
   const [newFolder, setNewFolder] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<string | null>(null)
   const [undo, setUndo] = useState<string | null>(null)
+  const [writingMode, setWritingMode] = useState(false)
 
   const selected = notes.find((n) => n.id === selectedId) ?? notes[0] ?? null
   const folder = scope.kind === 'folder' ? folders.find((f) => f.id === scope.value) : undefined
@@ -89,7 +90,7 @@ export function ReferencePage() {
 
   return (
     <main className="flex min-w-0 flex-1">
-      <nav aria-label={t("reference.title")} className="flex w-[240px] flex-none flex-col gap-1 overflow-y-auto border-e border-border p-4">
+      {!writingMode && <nav aria-label={t("reference.title")} className="flex w-[240px] flex-none flex-col gap-1 overflow-y-auto border-e border-border p-4">
         <h1 className="m-0 mb-2 px-3 text-[22px] font-semibold">{t("reference.title")}</h1>
         <NavItem label={t("reference.allNotes")} active={scope.kind === 'all'} onClick={() => go({ kind: 'all' })} />
         <NavItem label={t("reference.pinned")} active={scope.kind === 'pinned'} onClick={() => go({ kind: 'pinned' })} />
@@ -127,9 +128,9 @@ export function ReferencePage() {
             )}
           </div>
         )}
-      </nav>
+      </nav>}
 
-      <section aria-label={t("reference.notes")} className="relative flex w-[320px] flex-none flex-col gap-3 overflow-y-auto border-e border-border p-4">
+      {!writingMode && <section aria-label={t("reference.notes")} className="relative flex w-[320px] flex-none flex-col gap-3 overflow-y-auto border-e border-border p-4">
         <div className="flex items-center justify-between">
           <h2 className="m-0 text-base font-semibold">{t("reference.notes")}</h2>
           <button type="button" className={outlineButton} onClick={() => void newNote()}>+ {t("reference.newNote")}</button>
@@ -154,11 +155,11 @@ export function ReferencePage() {
           </ul>
         )}
         {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
-      </section>
+      </section>}
 
       {selected ? (
         <div className="relative flex min-w-0 flex-1">
-          <NoteEditor key={selected.id} noteId={selected.id} folders={folders} projects={projects} onSaved={() => void revalidator.revalidate()} onDelete={() => void trash()} />
+          <NoteEditor key={selected.id} noteId={selected.id} folders={folders} projects={projects} writingMode={writingMode} onWritingModeChange={setWritingMode} onSaved={() => void revalidator.revalidate()} onDelete={() => void trash()} />
           {undo && <UndoBar message={t("inbox.undoToast")} onUndo={undoTrash} onClose={() => setUndo(null)} />}
         </div>
       ) : (

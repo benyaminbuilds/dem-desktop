@@ -605,6 +605,8 @@
       "format": "Format",
       "body": "Note body",
       "bodyPlaceholder": "Write here",
+      "enterWritingMode": "Expand writing area",
+      "exitWritingMode": "Exit writing mode",
       "folder": "Folder",
       "noFolder": "No folder",
       "linkedTo": "Linked to",

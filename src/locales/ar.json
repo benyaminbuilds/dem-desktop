@@ -666,7 +666,9 @@
       "insertMenu": "إدراج…",
       "smallerText": "تصغير الخط",
       "largerText": "تكبير الخط",
-      "bodyMode": "نص الملاحظة"
+      "bodyMode": "نص الملاحظة",
+      "enterWritingMode": "توسيع مساحة الكتابة",
+      "exitWritingMode": "الخروج من وضع الكتابة"
     }
   },
   "quickCapture": {

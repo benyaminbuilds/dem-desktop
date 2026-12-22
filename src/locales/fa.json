@@ -666,7 +666,9 @@
       "insertMenu": "درج…",
       "smallerText": "کوچک‌کردن متن",
       "largerText": "بزرگ‌کردن متن",
-      "bodyMode": "متن یادداشت"
+      "bodyMode": "متن یادداشت",
+      "enterWritingMode": "گسترش فضای نوشتن",
+      "exitWritingMode": "خروج از حالت نوشتن"
     }
   },
   "quickCapture": {

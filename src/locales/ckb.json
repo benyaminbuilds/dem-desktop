@@ -666,7 +666,9 @@
       "insertMenu": "زیادکردن…",
       "smallerText": "بچووککردنەوەی دەق",
       "largerText": "گەورەکردنی دەق",
-      "bodyMode": "ناوەڕۆکی تێبینی"
+      "bodyMode": "ناوەڕۆکی تێبینی",
+      "enterWritingMode": "فراوانکردنی بۆشایی نووسین",
+      "exitWritingMode": "دەرچوون لە دۆخی نووسین"
     }
   },
   "quickCapture": {

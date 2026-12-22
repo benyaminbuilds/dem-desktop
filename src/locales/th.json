@@ -666,7 +666,9 @@
       "insertMenu": "แทรก…",
       "smallerText": "ลดขนาดข้อความ",
       "largerText": "เพิ่มขนาดข้อความ",
-      "bodyMode": "เนื้อหาบันทึกย่อ"
+      "bodyMode": "เนื้อหาบันทึกย่อ",
+      "enterWritingMode": "ขยายพื้นที่เขียน",
+      "exitWritingMode": "ออกจากโหมดเขียน"
     }
   },
   "quickCapture": {

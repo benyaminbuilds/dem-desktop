@@ -666,7 +666,9 @@
       "insertMenu": "挿入…",
       "smallerText": "文字を小さく",
       "largerText": "文字を大きく",
-      "bodyMode": "メモ本文"
+      "bodyMode": "メモ本文",
+      "enterWritingMode": "書き込み領域を拡大",
+      "exitWritingMode": "書き込みモードを終了"
     }
   },
   "quickCapture": {

@@ -666,7 +666,9 @@
       "insertMenu": "삽입…",
       "smallerText": "텍스트 축소",
       "largerText": "텍스트 확대",
-      "bodyMode": "노트 본문"
+      "bodyMode": "노트 본문",
+      "enterWritingMode": "쓰기 영역 확대",
+      "exitWritingMode": "쓰기 모드 종료"
     }
   },
   "quickCapture": {

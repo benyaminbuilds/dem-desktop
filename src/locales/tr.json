@@ -666,7 +666,9 @@
       "insertMenu": "Ekle…",
       "smallerText": "Metni küçült",
       "largerText": "Metni büyüt",
-      "bodyMode": "Not gövdesi"
+      "bodyMode": "Not gövdesi",
+      "enterWritingMode": "Yazma alanını genişlet",
+      "exitWritingMode": "Yazma modundan çık"
     }
   },
   "quickCapture": {

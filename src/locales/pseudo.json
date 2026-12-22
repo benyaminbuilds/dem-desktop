@@ -666,7 +666,9 @@
       "insertMenu": "[Îîñşëëŕţ…]",
       "smallerText": "[Đëëçŕëëååşëë ƒøøñţ şîîžëë]",
       "largerText": "[Îîñçŕëëååşëë ƒøøñţ şîîžëë]",
-      "bodyMode": "[Ñøøţëë ɓøøđý]"
+      "bodyMode": "[Ñøøţëë ɓøøđý]",
+      "enterWritingMode": "[ËËẋþååñđ ŵŕîîţîîñğ ååŕëëåå]",
+      "exitWritingMode": "[ËËẋîîţ ŵŕîîţîîñğ møøđëë]"
     }
   },
   "quickCapture": {

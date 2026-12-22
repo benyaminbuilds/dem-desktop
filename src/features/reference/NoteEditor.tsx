@@ -1,4 +1,4 @@
-import { Minus, Paperclip, Pin, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react'
+import { Maximize2, Minus, Minimize2, Paperclip, Pin, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/app/i18n'
 import { SelectField } from '@/components/ui/select'
@@ -39,6 +39,8 @@ export function NoteEditor(props: {
   projects: Option[]
   onSaved: () => void
   onDelete: () => void
+  writingMode: boolean
+  onWritingModeChange: (enabled: boolean) => void
 }) {
   const { t } = useTranslation()
   const { noteId } = props
@@ -174,8 +176,8 @@ export function NoteEditor(props: {
   }
 
   return (
-    <section aria-label={t("reference.note")} className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-8">
-      <div className="flex items-center gap-2">
+    <section aria-label={t("reference.note")} className={cn('flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto', props.writingMode ? 'h-full p-4' : 'p-8')}>
+      {!props.writingMode && <div className="flex items-center gap-2">
         <input type="text" aria-label={t("reference.editor.title")} placeholder={t("reference.editor.titlePlaceholder")} value={form.title} maxLength={1000} onChange={(e) => change({ title: e.target.value })} onBlur={() => void flush()} className={cn(inputClass, 'flex-1 text-lg font-semibold')} />
         <button type="button" aria-label={t(form.pinned ? "reference.editor.unpin" : "reference.editor.pin")} aria-pressed={form.pinned} onClick={() => changeNow({ pinned: !form.pinned })} className={cn('flex size-11 flex-none cursor-pointer items-center justify-center rounded-[10px] border border-border', form.pinned ? 'bg-foreground text-background' : 'bg-card')}>
           <Pin size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -183,10 +185,15 @@ export function NoteEditor(props: {
         <button type="button" aria-label={t("reference.editor.delete")} title={t("reference.delete")} onClick={props.onDelete} className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card">
           <Trash2 size={18} strokeWidth={1.8} aria-hidden="true" />
         </button>
-      </div>
+      </div>}
 
+      <div className="flex items-center justify-between gap-2">
       <div role="tablist" aria-label={t("reference.editor.bodyMode")} className="flex gap-1">
         {BODY_TABS.map((tab) => <button key={tab} type="button" role="tab" aria-selected={bodyTab === tab} onClick={() => setBodyTab(tab)} className={cn('min-h-10 cursor-pointer rounded-[10px] border px-3 text-sm', bodyTab === tab ? 'border-foreground bg-foreground text-background' : 'border-border bg-card')}>{t(`reference.editor.${tab}`)}</button>)}
+      </div>
+      <button type="button" aria-label={t(props.writingMode ? 'reference.editor.exitWritingMode' : 'reference.editor.enterWritingMode')} title={t(props.writingMode ? 'reference.editor.exitWritingMode' : 'reference.editor.enterWritingMode')} aria-pressed={props.writingMode} onClick={() => props.onWritingModeChange(!props.writingMode)} className="flex size-10 flex-none cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card">
+        {props.writingMode ? <Minimize2 size={17} aria-hidden="true" /> : <Maximize2 size={17} aria-hidden="true" />}
+      </button>
       </div>
 
       {bodyTab === 'write' && <div role="toolbar" aria-label={t("reference.editor.format")} className="flex flex-col gap-2 rounded-xl border border-border bg-muted/30 p-2">
@@ -232,10 +239,10 @@ export function NoteEditor(props: {
       </div>}
 
       {bodyTab === 'write'
-        ? <textarea ref={bodyRef} aria-label={t("reference.editor.body")} rows={14} value={form.body} maxLength={20000} onChange={(e) => { bodyHistory.current.push(form.body); if (bodyHistory.current.length > 100) bodyHistory.current.shift(); redoHistory.current = []; change({ body: e.target.value }) }} onBlur={() => void flush()} placeholder={t("reference.editor.bodyPlaceholder")} className={cn(inputClass, 'min-h-[320px] resize-y py-3 leading-relaxed')} />
+        ? <textarea ref={bodyRef} aria-label={t("reference.editor.body")} rows={14} value={form.body} maxLength={20000} onChange={(e) => { bodyHistory.current.push(form.body); if (bodyHistory.current.length > 100) bodyHistory.current.shift(); redoHistory.current = []; change({ body: e.target.value }) }} onBlur={() => void flush()} placeholder={t("reference.editor.bodyPlaceholder")} className={cn(inputClass, 'py-3 leading-relaxed', props.writingMode ? 'min-h-0 flex-1 resize-none' : 'min-h-[320px] resize-y')} />
         : <MarkdownPreview value={form.body} />}
 
-      <div className="grid grid-cols-1 gap-3">
+      {!props.writingMode && <div className="grid grid-cols-1 gap-3">
         <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
           {t("reference.editor.folder")}
           <SelectField
@@ -246,8 +253,8 @@ export function NoteEditor(props: {
             options={props.folders.map((f) => ({ value: f.id, label: f.name }))}
           />
         </label>
-      </div>
-      {props.projects.length > 0 && <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+      </div>}
+      {!props.writingMode && props.projects.length > 0 && <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
         {t("reference.editor.linkedTo")}
         <SelectField
           aria-label={t("reference.editor.linkedTo")}
@@ -257,12 +264,12 @@ export function NoteEditor(props: {
           options={props.projects.map((project) => ({ value: project.id, label: project.name }))}
         />
       </label>}
-      <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+      {!props.writingMode && <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
         {t("reference.editor.tags")}
         <input type="text" placeholder={t("reference.editor.tagsPlaceholder")} value={tagText} onChange={(e) => { setTagText(e.target.value); change({ tags: parseTags(e.target.value) }) }} onBlur={() => { setTagText(tagsToText(form.tags)); void flush() }} className={inputClass} />
-      </label>
+      </label>}
 
-      <div className="flex flex-col gap-2">
+      {!props.writingMode && <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <SectionLabel>{t("reference.editor.files")}</SectionLabel>
           <button type="button" className={outlineButton} onClick={() => void attach()}>
@@ -281,7 +288,7 @@ export function NoteEditor(props: {
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
 
       {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
     </section>

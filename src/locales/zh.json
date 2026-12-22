@@ -666,7 +666,9 @@
       "insertMenu": "插入…",
       "smallerText": "缩小文本",
       "largerText": "放大文本",
-      "bodyMode": "笔记正文"
+      "bodyMode": "笔记正文",
+      "enterWritingMode": "展开书写区域",
+      "exitWritingMode": "退出书写模式"
     }
   },
   "quickCapture": {
