@@ -10,7 +10,7 @@ const t = (id: string, title: string, over: Partial<TaskRow> = {}): TaskRow => (
   completedAt: null, createdAt: 1, subtaskTotal: 0, subtaskDone: 0, focusedMs: 0, sessions: 0, ...over,
 })
 let rows: TaskRow[] = []
-const repo = vi.hoisted(() => ({ listSomeday: vi.fn(), moveToNext: vi.fn() }))
+const repo = vi.hoisted(() => ({ listSomeday: vi.fn(), backToInbox: vi.fn() }))
 const trash = vi.hoisted(() => ({ trashTask: vi.fn(), restore: vi.fn() }))
 vi.mock('@/platform/nextActionsRepository', () => ({ nextActionsRepository: repo }))
 vi.mock('@/platform/trashRepository', () => ({ trashRepository: trash }))
@@ -27,7 +27,7 @@ function mount(url = '/maybe') {
 beforeEach(() => {
   rows = [t('a', 'Learn pottery', { notes: 'evening class' }), t('b', 'Write a book', { projectTitle: 'Side' })]
   repo.listSomeday.mockImplementation(async () => rows)
-  repo.moveToNext.mockImplementation(async (id: string) => { rows = rows.filter((r) => r.id !== id) })
+  repo.backToInbox.mockImplementation(async (id: string) => { rows = rows.filter((r) => r.id !== id) })
   trash.trashTask.mockImplementation(async (id: string) => { rows = rows.filter((r) => r.id !== id) })
   trash.restore.mockImplementation(async () => { rows = [t('a', 'Learn pottery'), ...rows] })
 })
@@ -40,14 +40,25 @@ describe('Maybe one day', () => {
     expect(screen.getByText('evening class')).toBeTruthy()
     expect(screen.getByText('Side')).toBeTruthy()
   })
-  it('moves an idea to Next actions', async () => {
+  it('sends an idea back to Inbox from the list', async () => {
     const user = userEvent.setup()
     mount()
     await screen.findByText('2 for later')
-    await user.click(screen.getByRole('button', { name: 'Move Learn pottery to Next actions' }))
-    await waitFor(() => expect(repo.moveToNext).toHaveBeenCalledWith('a'))
-    expect((await screen.findByRole('status')).textContent).toContain('Moved “Learn pottery” to Next actions')
+    await user.click(screen.getAllByRole('button', { name: 'back to Inbox' })[0])
+    await waitFor(() => expect(repo.backToInbox).toHaveBeenCalledWith('a'))
+    expect((await screen.findByRole('status')).textContent).toContain('Back to Inbox')
     expect(await screen.findByText('1 for later')).toBeTruthy()
+  })
+  it('opens and toggles the selected item details panel', async () => {
+    const user = userEvent.setup()
+    mount()
+    await screen.findByText('2 for later')
+    const item = screen.getAllByRole('button', { name: /Learn pottery/ })[0]
+    await user.click(item)
+    expect(screen.getByRole('complementary', { name: 'Task details' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Learn pottery' })).toBeTruthy()
+    await user.click(item)
+    expect(screen.queryByRole('complementary', { name: 'Task details' })).toBeNull()
   })
   it('deletes with Undo', async () => {
     const user = userEvent.setup()

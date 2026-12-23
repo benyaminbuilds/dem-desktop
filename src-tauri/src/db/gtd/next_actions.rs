@@ -353,8 +353,8 @@ pub fn create_task(conn: &Connection, id: &str, n: &NewTaskRow, now: i64) -> Res
     Ok(())
 }
 
-/// "It needs review: back to Inbox". The task is hidden (and purged with Trash after 14 days);
-/// a new inbox item carries its title and notes.
+/// "It needs review: back to Inbox". Open and Maybe one day tasks are hidden
+/// (and purged with Trash after 14 days); a new inbox item carries its title and notes.
 pub fn back_to_inbox(conn: &mut Connection, task_id: &str, inbox_id: &str, now: i64) -> Result<()> {
     let tx = conn.transaction()?;
     let (title, notes, status): (String, String, String) = tx
@@ -367,9 +367,9 @@ pub fn back_to_inbox(conn: &mut Connection, task_id: &str, inbox_id: &str, now: 
             rusqlite::Error::QueryReturnedNoRows => GtdError::NotFound,
             other => other.into(),
         })?;
-    if status != "next" {
+    if status != "next" && status != "someday" {
         return Err(GtdError::Invalid(
-            "Only an open next action can go back to the inbox",
+            "Only an open next action or Maybe one day task can go back to the inbox",
         ));
     }
     tx.execute(
