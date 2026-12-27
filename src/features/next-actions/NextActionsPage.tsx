@@ -2,11 +2,12 @@ import { ListTodo, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '@/app/i18n'
 import { SelectField } from '@/components/ui/select'
-import { useFetcher, useLoaderData, useNavigate, useSearchParams } from 'react-router'
+import { useFetcher, useLoaderData, useNavigate, useRevalidator, useSearchParams } from 'react-router'
 import { LIST_FILTERS, nextAfterRemoval } from '@/core/next-actions/logic'
 import type { DoneRange, NextView, Quadrant, TaskEdit, TaskRow } from '@/core/next-actions/types'
 import { Segmented, inputClass } from '@/features/inbox/ui'
 import { nextActionsWindow } from '@/platform/tauri/nextActionsWindow'
+import { onFocusDataChanged } from '@/features/pomodoro/focusDataChanged'
 import { DoneDetail, DoneView } from './DoneView'
 import { ListView } from './ListView'
 import { MatrixView } from './MatrixView'
@@ -21,6 +22,9 @@ export function NextActionsPage() {
   const { view, rows, totalOpen, projects, summary, filters } = useLoaderData<typeof nextActionsLoader>()
   const [, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+  const revalidator = useRevalidator()
+
+  useEffect(() => onFocusDataChanged(() => revalidator.revalidate()), [revalidator])
 
   const act = useFetcher<NextActionData>()
   const save = useFetcher<NextActionData>()

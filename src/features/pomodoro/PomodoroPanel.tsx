@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { ROUTES } from "@/app/routes";
 import { useTranslation } from "@/app/i18n";
 import {
   Select,
@@ -24,14 +26,14 @@ function errorMessage(error: unknown, fallback: string): string {
 /** Right-hand side of the Pomodoro page: what to focus on, and how much time it took. */
 export function PomodoroPanel() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const p = usePomodoro();
   const { target, setTarget } = p;
-  const locked = p.active !== null; // the target can't change mid-session
+  const locked = p.running || p.targetChanging; // a paused focus session can be checkpointed onto another target
 
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [stats, setStats] = useState<FocusStats | null>(null);
-  const [addingProject, setAddingProject] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fail = useCallback((e: unknown) => setError(errorMessage(e, t("common.somethingWentWrong"))), [t]);
@@ -44,7 +46,6 @@ export function PomodoroPanel() {
       .then((list) => {
         if (cancelled) return;
         setProjects(list);
-        setAddingProject(list.length === 0);
       })
       .catch((e: unknown) => !cancelled && fail(e));
     return () => {
@@ -52,11 +53,16 @@ export function PomodoroPanel() {
     };
   }, [fail]);
 
-  // Tasks of the chosen project
+  // Tasks of the chosen project, or standalone tasks when no project is selected.
   const projectId = target.projectId;
   const reloadTasks = useCallback(async () => {
     if (!projectId) {
-      setTasks([]);
+      const list = await repos.tasks.list();
+      const standalone = list.filter((task) => task.projectId === null);
+      setTasks(standalone);
+      if (target.taskId && !standalone.some((task) => task.id === target.taskId)) {
+        setTarget({ ...target, taskId: null, taskTitle: null });
+      }
       return;
     }
     const list = await repos.tasks.listForProject(projectId);
@@ -89,12 +95,12 @@ export function PomodoroPanel() {
     return () => {
       cancelled = true;
     };
-  }, [projectId, activeId, p.lastEndedId, fail]);
+  }, [projectId, activeId, p.active?.focusedMs, p.paused, p.lastEndedId, fail]);
 
   // The running focus session counts live, until it is saved.
   const liveMs =
     p.active && p.active.kind === "focus"
-      ? Math.max(p.plannedMs - p.remainingMs, 0)
+      ? Math.max(p.active.plannedSeconds * 1000 - p.remainingMs - p.active.focusedMs, 0)
       : 0;
   const liveTaskId = p.active?.taskId ?? null;
   const liveInProject = liveTaskId !== null && tasks.some((t) => t.id === liveTaskId);
@@ -114,33 +120,13 @@ export function PomodoroPanel() {
     });
   };
 
-  const createProject = async (title: string) => {
-    try {
-      const created = await repos.projects.create({ title });
-      setProjects((list) => [created, ...(list ?? [])]);
-      setAddingProject(false);
-      setError(null);
-      setTarget({
-        projectId: created.id,
-        projectTitle: created.title,
-        taskId: null,
-        taskTitle: null,
-      });
-    } catch (e) {
-      fail(e);
-    }
-  };
-
-  const createTask = async (title: string) => {
-    if (!projectId) return;
-    try {
-      const created = await repos.tasks.create({ title, projectId });
-      setTasks((list) => [...list, created]);
-      setError(null);
-      setTarget({ ...target, taskId: created.id, taskTitle: created.title });
-    } catch (e) {
-      fail(e);
-    }
+  const toggleTask = (task: Task) => {
+    const selected = target.taskId === task.id;
+    setTarget({
+      ...target,
+      taskId: selected ? null : task.id,
+      taskTitle: selected ? null : task.title,
+    });
   };
 
   return (
@@ -153,22 +139,13 @@ export function PomodoroPanel() {
           <span className={LABEL}>{t("pomodoro.project")}</span>
           <button
             type="button"
-            onClick={() => setAddingProject(true)}
-            disabled={locked || addingProject}
+            onClick={() => navigate(ROUTES.projects)}
+            disabled={locked}
             className="min-h-11 rounded-md border border-border px-3 text-[13px] outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           >
             + {t("pomodoro.newProject")}
           </button>
         </div>
-
-        {addingProject && (
-          <TextEntry
-            label={t("pomodoro.newProjectName")}
-            placeholder={t("pomodoro.projectName")}
-            onSubmit={createProject}
-            onCancel={projects && projects.length > 0 ? () => setAddingProject(false) : undefined}
-          />
-        )}
 
         {projects && projects.length > 0 && (
           <Select
@@ -197,10 +174,43 @@ export function PomodoroPanel() {
           </Select>
         )}
 
-        {projects && projects.length === 0 && !addingProject && (
+        {projects && projects.length === 0 && (
           <p className="text-sm text-muted-foreground">
             {t("pomodoro.createProjectPrompt")}
           </p>
+        )}
+
+        {!projectId && tasks.length > 0 && (
+          <>
+            <span id="standalone-task-label" className={cn(LABEL, "mt-2")}>
+              {t("pomodoro.focusOn")}
+            </span>
+            <div
+              aria-labelledby="standalone-task-label"
+              className="flex flex-col gap-0.5"
+            >
+              {tasks.map((task) => (
+                <button
+                  key={task.id}
+                  type="button"
+                  aria-pressed={target.taskId === task.id}
+                  disabled={locked}
+                  onClick={() => toggleTask(task)}
+                  className={cn(
+                    "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-start disabled:cursor-default",
+                    target.taskId === task.id && "bg-secondary font-semibold",
+                  )}
+                >
+                  <span aria-hidden="true" className={cn("size-4 rounded-full border", target.taskId === task.id && "border-primary bg-primary")} />
+                  <span className="flex-1 truncate">{task.title}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {!projectId && tasks.length === 0 && (
+          <p className="text-sm text-muted-foreground">{t("pomodoro.noTasksPrompt")}</p>
         )}
 
         {projectId && (
@@ -208,47 +218,35 @@ export function PomodoroPanel() {
             <span id="sub-label" className={cn(LABEL, "mt-2")}>
               {t("pomodoro.focusOn")}
             </span>
-            <div role="radiogroup" aria-labelledby="sub-label" className="flex flex-col gap-0.5">
+            <div aria-labelledby="sub-label" className="flex flex-col gap-0.5">
               {tasks.map((task) => {
                 const checked = target.taskId === task.id;
                 const ms =
                   (stats?.taskMs[task.id] ?? 0) + (task.id === liveTaskId ? liveMs : 0);
                 return (
-                  <label
+                  <button
                     key={task.id}
+                    type="button"
+                    aria-pressed={checked}
+                    disabled={locked}
+                    onClick={() => toggleTask(task)}
                     className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-md px-3",
-                      locked ? "cursor-default" : "cursor-pointer",
+                      "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-start disabled:cursor-default",
                       checked && "bg-secondary font-semibold",
                     )}
                   >
-                    <input
-                      type="radio"
-                      name="subtask"
-                      className="m-0 accent-primary"
-                      checked={checked}
-                      disabled={locked}
-                      onChange={() =>
-                        setTarget({ ...target, taskId: task.id, taskTitle: task.title })
-                      }
-                    />
+                    <span aria-hidden="true" className={cn("size-4 rounded-full border", checked && "border-primary bg-primary")} />
                     <span className="flex-1 truncate">{task.title}</span>
                     <span className="text-xs font-normal text-muted-foreground tabular-nums">
                       {formatHm(ms)}
                     </span>
-                  </label>
+                  </button>
                 );
               })}
             </div>
             {tasks.length === 0 && (
               <p className="text-sm text-muted-foreground">{t("pomodoro.noTasksPrompt")}</p>
             )}
-            <TextEntry
-              label={t("pomodoro.addSubtask")}
-              placeholder={t("pomodoro.addSubtask")}
-              dashed
-              onSubmit={createTask}
-            />
           </>
         )}
 
@@ -298,47 +296,3 @@ export function PomodoroPanel() {
   );
 }
 
-/** A single-line input: Enter saves, Escape cancels. */
-function TextEntry({
-  label,
-  placeholder,
-  dashed = false,
-  onSubmit,
-  onCancel,
-}: {
-  label: string;
-  placeholder: string;
-  dashed?: boolean;
-  onSubmit: (value: string) => void | Promise<void>;
-  onCancel?: () => void;
-}) {
-  const [value, setValue] = useState("");
-
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      const title = value.trim();
-      if (title) {
-        void onSubmit(title);
-        setValue("");
-      }
-    } else if (event.key === "Escape") {
-      setValue("");
-      onCancel?.();
-    }
-  };
-
-  return (
-    <input
-      type="text"
-      aria-label={label}
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      onKeyDown={onKeyDown}
-      className={cn(
-        "min-h-11 rounded-md border bg-transparent px-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        dashed ? "border-dashed border-input" : "border-border",
-      )}
-    />
-  );
-}

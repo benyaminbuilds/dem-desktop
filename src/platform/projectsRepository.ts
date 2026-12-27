@@ -6,7 +6,7 @@ import type { ProjectDetail, ProjectRow, ProjectTask } from '@/core/projects/typ
 // projects for the pickers. This one backs the Projects page.
 export const projectsRepository: ProjectsRepository = {
   rows: (status) => invoke<ProjectRow[]>('project_rows', { status }),
-  detail: (id, sinceWeek) => invoke<ProjectDetail>('project_detail', { id, sinceWeek }),
+  detail: (id, sinceToday, sinceWeek) => invoke<ProjectDetail>('project_detail', { id, sinceToday, sinceWeek }),
   create: (title) => invoke<ProjectRow>('project_add', { title }),
   update: (id, edit) => invoke<void>('project_update', { id, edit }),
   setStatus: (id, status) => invoke<void>('project_set_status', { id, status }),

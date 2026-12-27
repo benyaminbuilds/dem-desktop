@@ -28,7 +28,7 @@ pub struct FocusStats {
     pub task_ms: HashMap<String, i64>,
 }
 
-/// Only finished focus sessions count; breaks never do.
+/// Focus time checkpoints count while paused; breaks never do.
 pub fn focus_stats(conn: &Connection, query: &StatsQuery) -> Result<FocusStats, AppError> {
     let earliest = query
         .since_today
@@ -41,7 +41,7 @@ pub fn focus_stats(conn: &Connection, query: &StatsQuery) -> Result<FocusStats, 
            COALESCE(SUM(CASE WHEN started_at >= ?2 THEN focused_ms END), 0),
            COALESCE(SUM(CASE WHEN started_at >= ?3 THEN focused_ms END), 0)
          FROM focus_session
-         WHERE kind = 'focus' AND ended_at IS NOT NULL AND started_at >= ?4",
+         WHERE kind = 'focus' AND (ended_at IS NOT NULL OR paused_remaining_ms IS NOT NULL) AND started_at >= ?4",
         params![
             query.since_today,
             query.since_week,
@@ -57,7 +57,7 @@ pub fn focus_stats(conn: &Connection, query: &StatsQuery) -> Result<FocusStats, 
             "SELECT s.task_id, SUM(s.focused_ms)
              FROM focus_session s
              JOIN task t ON t.id = s.task_id
-             WHERE s.kind = 'focus' AND s.ended_at IS NOT NULL AND t.project_id = ?1
+             WHERE s.kind = 'focus' AND (s.ended_at IS NOT NULL OR s.paused_remaining_ms IS NOT NULL) AND t.project_id = ?1
              GROUP BY s.task_id",
         )?;
         let rows = stmt.query_map([project_id], |r| {
@@ -68,7 +68,21 @@ pub fn focus_stats(conn: &Connection, query: &StatsQuery) -> Result<FocusStats, 
             task_ms.insert(task_id, ms);
         }
     }
-    let project_ms = task_ms.values().sum();
+    // Sessions started with a project but no selected task still belong to
+    // that project. Older sessions may have only task_id, so include both
+    // paths without double counting sessions that carry both ids.
+    let project_ms = if let Some(project_id) = &query.project_id {
+        conn.query_row(
+            "SELECT COALESCE(SUM(s.focused_ms), 0)
+             FROM focus_session s
+             LEFT JOIN task t ON t.id = s.task_id
+             WHERE s.kind = 'focus' AND (s.ended_at IS NOT NULL OR s.paused_remaining_ms IS NOT NULL) AND (s.project_id = ?1 OR t.project_id = ?1)",
+            [project_id],
+            |r| r.get(0),
+        )?
+    } else {
+        0
+    };
 
     Ok(FocusStats {
         today_ms,
@@ -125,6 +139,7 @@ mod tests {
                 kind,
                 planned_seconds: planned * 60,
                 task_id: task_id.map(String::from),
+                project_id: None,
             },
             at,
         )
@@ -158,6 +173,24 @@ mod tests {
             // Twenty days ago: inside the month only.
             session(c, SessionKind::Focus, None, T0 - 20 * DAY, 25, 15);
 
+            // Project-only focus time is counted even when no task is selected.
+            let project_only = sessions::start(
+                c,
+                NewSession {
+                    kind: SessionKind::Focus,
+                    planned_seconds: 12 * 60,
+                    task_id: None,
+                    project_id: Some(project.clone()),
+                },
+                T0 + 300 * MIN,
+            )?;
+            sessions::finish(
+                c,
+                &project_only.id,
+                SessionOutcome::Stopped,
+                T0 + 307 * MIN,
+            )?;
+
             let stats = focus_stats(
                 c,
                 &StatsQuery {
@@ -168,13 +201,13 @@ mod tests {
                 },
             )?;
 
-            assert_eq!(stats.today_ms, 40 * MIN);
-            assert_eq!(stats.week_ms, 60 * MIN);
-            assert_eq!(stats.month_ms, 75 * MIN);
+            assert_eq!(stats.today_ms, 47 * MIN); // includes the 7-minute project-only session
+            assert_eq!(stats.week_ms, 67 * MIN);
+            assert_eq!(stats.month_ms, 82 * MIN);
             assert_eq!(stats.task_ms[&a], 45 * MIN);
             assert_eq!(stats.task_ms[&b], 10 * MIN);
             assert!(!stats.task_ms.contains_key(&other));
-            assert_eq!(stats.project_ms, 55 * MIN);
+            assert_eq!(stats.project_ms, 62 * MIN);
             Ok(())
         })
         .unwrap();

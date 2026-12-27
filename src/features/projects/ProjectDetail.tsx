@@ -79,6 +79,7 @@ export function ProjectDetail(props: {
       <div className="flex gap-10">
         <Stat label={t("projects.details.timeFocused")} value={formatHm(d.focusedMs)} />
         <Stat label={t("projects.details.thisWeek")} value={formatHm(d.weekMs)} />
+        <Stat label={t("projects.details.today")} value={formatHm(d.todayMs)} />
       </div>
 
       <div className="flex flex-col gap-2">

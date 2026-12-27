@@ -30,6 +30,7 @@ export type SessionOutcome = "completed" | "stopped";
 export interface Session {
   id: string;
   taskId: string | null;
+  projectId: string | null;
   kind: SessionKind;
   plannedSeconds: number;
   startedAt: number; // Unix ms
@@ -38,12 +39,14 @@ export interface Session {
   endedAt: number | null;
   outcome: SessionOutcome | null;
   focusedMs: number; // time actually spent, excluding pauses
+  timerTotalMs: number | null; // original ring duration after paused task changes
 }
 
 export interface NewSession {
   kind: SessionKind;
   plannedSeconds: number;
   taskId?: string | null;
+  projectId?: string | null;
 }
 
 export interface PomodoroState {

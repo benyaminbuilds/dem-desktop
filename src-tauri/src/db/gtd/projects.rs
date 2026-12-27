@@ -43,7 +43,7 @@ pub struct ProjectRow {
     pub created_at: i64,
     pub task_total: i64,
     pub task_done: i64,
-    /// Finished focus time on all tasks of the project (same rule as `stats::focus_stats`).
+    /// Saved focus time on the project, including sessions without a task.
     pub focused_ms: i64,
 }
 
@@ -64,6 +64,8 @@ pub struct ProjectDetail {
     pub row: ProjectRow,
     /// "Desired outcome". Stored in `project.notes`.
     pub outcome: String,
+    /// Focus time since local midnight.
+    pub today_ms: i64,
     /// Focus time since `since_week` (the UI sends the local Monday midnight).
     pub week_ms: i64,
     pub tasks: Vec<ProjectTask>,
@@ -79,8 +81,8 @@ pub struct ProjectEdit {
 const ROW_SQL: &str = "SELECT p.id, p.title, p.status, p.created_at,
     (SELECT COUNT(*) FROM task t WHERE t.project_id = p.id AND t.deleted_at IS NULL AND t.status IN ('next', 'done')),
     (SELECT COUNT(*) FROM task t WHERE t.project_id = p.id AND t.deleted_at IS NULL AND t.status = 'done'),
-    (SELECT COALESCE(SUM(f.focused_ms), 0) FROM focus_session f JOIN task t ON t.id = f.task_id
-       WHERE t.project_id = p.id AND f.kind = 'focus' AND f.ended_at IS NOT NULL)
+    (SELECT COALESCE(SUM(f.focused_ms), 0) FROM focus_session f LEFT JOIN task t ON t.id = f.task_id
+       WHERE (f.project_id = p.id OR (f.project_id IS NULL AND t.project_id = p.id)) AND f.kind = 'focus' AND (f.ended_at IS NOT NULL OR f.paused_remaining_ms IS NOT NULL))
   FROM project p";
 
 fn row(r: &Row<'_>) -> rusqlite::Result<ProjectRow> {
@@ -114,21 +116,27 @@ pub fn list(conn: &Connection, status: ProjectStatus) -> Result<Vec<ProjectRow>>
     Ok(rows.collect::<std::result::Result<Vec<_>, _>>()?)
 }
 
-pub fn detail(conn: &Connection, id: &str, since_week: i64) -> Result<ProjectDetail> {
+pub fn detail(conn: &Connection, id: &str, since_today: i64, since_week: i64) -> Result<ProjectDetail> {
     let row = get_row(conn, id)?;
     let outcome: String = conn.query_row("SELECT notes FROM project WHERE id = ?1", [id], |r| {
         r.get(0)
     })?;
+    let today_ms: i64 = conn.query_row(
+        "SELECT COALESCE(SUM(f.focused_ms), 0) FROM focus_session f LEFT JOIN task t ON t.id = f.task_id
+         WHERE (f.project_id = ?1 OR (f.project_id IS NULL AND t.project_id = ?1)) AND f.kind = 'focus' AND (f.ended_at IS NOT NULL OR f.paused_remaining_ms IS NOT NULL) AND f.started_at >= ?2",
+        params![id, since_today],
+        |r| r.get(0),
+    )?;
     let week_ms: i64 = conn.query_row(
-        "SELECT COALESCE(SUM(f.focused_ms), 0) FROM focus_session f JOIN task t ON t.id = f.task_id
-         WHERE t.project_id = ?1 AND f.kind = 'focus' AND f.ended_at IS NOT NULL AND f.started_at >= ?2",
+        "SELECT COALESCE(SUM(f.focused_ms), 0) FROM focus_session f LEFT JOIN task t ON t.id = f.task_id
+         WHERE (f.project_id = ?1 OR (f.project_id IS NULL AND t.project_id = ?1)) AND f.kind = 'focus' AND (f.ended_at IS NOT NULL OR f.paused_remaining_ms IS NOT NULL) AND f.started_at >= ?2",
         params![id, since_week],
         |r| r.get(0),
     )?;
     let mut stmt = conn.prepare(
         "SELECT t.id, t.title, t.status = 'done', t.created_at,
                 (SELECT COALESCE(SUM(f.focused_ms), 0) FROM focus_session f
-                   WHERE f.task_id = t.id AND f.kind = 'focus' AND f.ended_at IS NOT NULL)
+                   WHERE f.task_id = t.id AND f.kind = 'focus' AND (f.ended_at IS NOT NULL OR f.paused_remaining_ms IS NOT NULL))
          FROM task t
          WHERE t.project_id = ?1 AND t.deleted_at IS NULL AND t.status IN ('next', 'done')
          ORDER BY t.created_at, t.id",
@@ -147,6 +155,7 @@ pub fn detail(conn: &Connection, id: &str, since_week: i64) -> Result<ProjectDet
     Ok(ProjectDetail {
         row,
         outcome,
+        today_ms,
         week_ms,
         tasks,
     })
@@ -321,7 +330,7 @@ mod tests {
             ).unwrap();
         }
 
-        let d = detail(&c, "p1", 1000).unwrap();
+        let d = detail(&c, "p1", 1000, 1000).unwrap();
         assert_eq!(d.outcome, "Site is live");
         assert_eq!(d.row.focused_ms, 210_000);
         assert_eq!(d.week_ms, 150_000); // the session at 1000 counts: the week starts at or before it
@@ -368,7 +377,7 @@ mod tests {
             5,
         )
         .unwrap();
-        let d = detail(&c, "p1", 0).unwrap();
+        let d = detail(&c, "p1", 0, 0).unwrap();
         assert_eq!(
             (d.row.title.as_str(), d.outcome.as_str()),
             ("New", "Done means live")
@@ -425,7 +434,7 @@ mod tests {
         let t = add_task(&c, "p1", "t1", "  Write copy ", 9).unwrap();
         assert_eq!((t.title.as_str(), t.done), ("Write copy", false));
 
-        let d = detail(&c, "p1", 0).unwrap();
+        let d = detail(&c, "p1", 0, 0).unwrap();
         assert_eq!(d.tasks.len(), 1);
         let status: String = c
             .query_row("SELECT status FROM task WHERE id = 't1'", [], |r| r.get(0))

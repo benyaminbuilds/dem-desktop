@@ -9,6 +9,7 @@ export function session(kind: SessionKind, over: Partial<Session> = {}): Session
   return {
     id: "s1",
     taskId: null,
+    projectId: null,
     kind,
     plannedSeconds: kind === "focus" ? 1500 : 300,
     startedAt: 0,
@@ -17,6 +18,7 @@ export function session(kind: SessionKind, over: Partial<Session> = {}): Session
     endedAt: null,
     outcome: null,
     focusedMs: 0,
+    timerTotalMs: null,
     ...over,
   };
 }
@@ -35,6 +37,7 @@ export function makeApi(over: Partial<PomodoroApi> = {}): PomodoroApi {
     lastEndedId: null,
     target: EMPTY_TARGET,
     setTarget: vi.fn(),
+    targetChanging: false,
     error: null,
     selectKind: vi.fn(),
     start: done(),

@@ -8,7 +8,7 @@ export interface ProjectRow {
   createdAt: number
   taskTotal: number // Next actions plus finished ones
   taskDone: number
-  focusedMs: number // finished focus time on all tasks of the project
+  focusedMs: number // saved focus time on all tasks of the project
 }
 
 export interface ProjectTask {
@@ -21,6 +21,7 @@ export interface ProjectTask {
 
 export interface ProjectDetail extends ProjectRow {
   outcome: string // "Desired outcome"
+  todayMs: number // focus time since local midnight
   weekMs: number // focus time since the start of this week (local Monday)
   tasks: ProjectTask[]
 }

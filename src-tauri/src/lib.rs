@@ -162,6 +162,7 @@ pub fn run() {
             commands::sessions::session_start,
             commands::sessions::session_pause,
             commands::sessions::session_resume,
+            commands::sessions::session_retarget_paused,
             commands::sessions::session_extend,
             commands::settings::setting_all,
             commands::settings::setting_set,

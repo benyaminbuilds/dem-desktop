@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PomodoroState } from "@/core/types";
 
 const platform = vi.hoisted(() => ({
-  repos: { sessions: { state: vi.fn(), start: vi.fn(), pause: vi.fn(), resume: vi.fn(), finish: vi.fn(), extend: vi.fn() } },
+  repos: { sessions: { state: vi.fn(), start: vi.fn(), pause: vi.fn(), resume: vi.fn(), finish: vi.fn(), extend: vi.fn(), retargetPaused: vi.fn() } },
   timerBridge: { publish: vi.fn(), onCommand: vi.fn() },
   notify: vi.fn(),
   playChime: vi.fn(),
@@ -163,7 +163,7 @@ describe("timer rules from Settings", () => {
     await act(async () => {
       await api.start();
     });
-    expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "focus", plannedSeconds: 3000, taskId: null });
+    expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "focus", plannedSeconds: 3000, taskId: null, projectId: null });
     act(() => api.selectKind("short_break"));
     expect(api.remainingMs).toBe(8 * MIN);
   });
@@ -172,7 +172,7 @@ describe("timer rules from Settings", () => {
     settings({ "timer.short_break_minutes": 7 });
     await mount(ended("focus"), after(1));
     await waitFor(() =>
-      expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "short_break", plannedSeconds: 420, taskId: null }),
+      expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "short_break", plannedSeconds: 420, taskId: null, projectId: null }),
     );
   });
 
@@ -192,7 +192,7 @@ describe("timer rules from Settings", () => {
     settings({ "timer.auto_start_focus": true, "timer.focus_minutes": 40 });
     await mount(ended("short_break"), after(1));
     await waitFor(() =>
-      expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "focus", plannedSeconds: 2400, taskId: null }),
+      expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "focus", plannedSeconds: 2400, taskId: null, projectId: null }),
     );
   });
 
@@ -200,7 +200,7 @@ describe("timer rules from Settings", () => {
     settings({ "timer.sessions_before_long_break": 2, "timer.long_break_minutes": 20 });
     await mount(ended("focus"), after(2));
     await waitFor(() =>
-      expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "long_break", plannedSeconds: 1200, taskId: null }),
+      expect(platform.repos.sessions.start).toHaveBeenCalledWith({ kind: "long_break", plannedSeconds: 1200, taskId: null, projectId: null }),
     );
   });
 

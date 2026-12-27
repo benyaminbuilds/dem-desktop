@@ -38,9 +38,10 @@ pub fn project_rows(
 pub fn project_detail(
     db: State<'_, Arc<Db>>,
     id: String,
+    since_today: i64,
     since_week: i64,
 ) -> Result<ProjectDetail, GtdError> {
-    db.with_error(|c| page::detail(c, &id, since_week))
+    db.with_error(|c| page::detail(c, &id, since_today, since_week))
 }
 
 #[tauri::command]

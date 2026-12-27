@@ -18,6 +18,7 @@ function session(over: Partial<Session> = {}): Session {
   return {
     id: "s1",
     taskId: null,
+    projectId: null,
     kind: "focus",
     plannedSeconds: 1500,
     startedAt: NOW - 1_500_000,
@@ -26,6 +27,7 @@ function session(over: Partial<Session> = {}): Session {
     endedAt: NOW,
     outcome: "completed",
     focusedMs: 1_500_000,
+    timerTotalMs: null,
     ...over,
   };
 }

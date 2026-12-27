@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from '@/app/i18n'
-import { useLoaderData, useNavigate } from 'react-router'
+import { useLoaderData, useNavigate, useRevalidator } from 'react-router'
 import { ROUTES } from '@/app/routes'
 import { progressPercent } from '@/core/projects/logic'
 import type { ProjectEdit, ProjectStatus, ProjectTask } from '@/core/projects/types'
@@ -13,6 +13,7 @@ import { nextActionsRepository as tasksRepo } from '@/platform/nextActionsReposi
 import { projectsRepository as repo } from '@/platform/projectsRepository'
 import { trashRepository } from '@/platform/trashRepository'
 import { ProjectDetail } from './ProjectDetail'
+import { onFocusDataChanged } from '@/features/pomodoro/focusDataChanged'
 import { focusOnProject, focusOnTask } from './startFocus'
 import { projectsLoader } from './projectsRoute'
 
@@ -20,7 +21,10 @@ export function ProjectsPage() {
   const { t } = useTranslation()
   const { status, rows, detail } = useLoaderData<typeof projectsLoader>()
   const navigate = useNavigate()
+  const revalidator = useRevalidator()
   const { run, error, busy } = useRun()
+
+  useEffect(() => onFocusDataChanged(() => revalidator.revalidate()), [revalidator])
 
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')

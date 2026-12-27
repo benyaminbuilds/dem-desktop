@@ -91,10 +91,10 @@ export function PomodoroPage() {
           <span
             className={cn(
               "max-w-full truncate text-xl font-medium",
-              !p.target.taskTitle && "text-muted-foreground",
+              !p.target.taskTitle && !p.target.projectTitle && "text-muted-foreground",
             )}
           >
-            {p.target.taskTitle ?? t("pomodoro.noTaskSelected")}
+            {p.target.taskTitle ?? p.target.projectTitle ?? t("pomodoro.noTaskSelected")}
           </span>
           {p.target.taskTitle && p.target.projectTitle && (
             <span className="max-w-full truncate text-sm text-muted-foreground">
@@ -155,7 +155,7 @@ export function PomodoroPage() {
           </Button>
 
           <Button
-            disabled={!p.ready}
+            disabled={!p.ready || p.targetChanging}
             onClick={onPrimary}
             className="h-14 rounded-full px-10 text-base font-semibold"
           >

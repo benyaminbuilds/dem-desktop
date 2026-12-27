@@ -52,12 +52,12 @@ const detailPane = () => within(screen.getByRole('region', { name: 'Project deta
 beforeEach(() => {
   projects = [
     {
-      id: 'p1', title: 'Website', status: 'active', createdAt: 2, outcome: 'Site is live', focusedMs: 760 * MIN, weekMs: 190 * MIN,
+      id: 'p1', title: 'Website', status: 'active', createdAt: 2, outcome: 'Site is live', focusedMs: 760 * MIN, todayMs: 60 * MIN, weekMs: 190 * MIN,
       taskTotal: 3, taskDone: 1,
       tasks: [task('a', 'Write copy', true, 40 * MIN), task('b', 'Design hero', false, 15 * MIN), task('c', 'Publish')],
     },
-    { id: 'p2', title: 'Taxes', status: 'active', createdAt: 1, outcome: '', focusedMs: 0, weekMs: 0, taskTotal: 0, taskDone: 0, tasks: [] },
-    { id: 'p3', title: 'Garden', status: 'someday', createdAt: 0, outcome: '', focusedMs: 0, weekMs: 0, taskTotal: 0, taskDone: 0, tasks: [] },
+    { id: 'p2', title: 'Taxes', status: 'active', createdAt: 1, outcome: '', focusedMs: 0, todayMs: 0, weekMs: 0, taskTotal: 0, taskDone: 0, tasks: [] },
+    { id: 'p3', title: 'Garden', status: 'someday', createdAt: 0, outcome: '', focusedMs: 0, todayMs: 0, weekMs: 0, taskTotal: 0, taskDone: 0, tasks: [] },
   ]
   repo.rows.mockImplementation(async (s: ProjectStatus) => projects.filter((p) => p.status === s).map(toRow))
   repo.detail.mockImplementation(async (id: string) => {
@@ -66,7 +66,7 @@ beforeEach(() => {
     return { ...p, taskTotal: p.tasks.length, taskDone: p.tasks.filter((t) => t.done).length }
   })
   repo.create.mockImplementation(async (title: string) => {
-    const p: ProjectDetail = { id: 'new', title, status: 'active', createdAt: 9, outcome: '', focusedMs: 0, weekMs: 0, taskTotal: 0, taskDone: 0, tasks: [] }
+    const p: ProjectDetail = { id: 'new', title, status: 'active', createdAt: 9, outcome: '', focusedMs: 0, todayMs: 0, weekMs: 0, taskTotal: 0, taskDone: 0, tasks: [] }
     projects = [p, ...projects]
     return toRow(p)
   })
@@ -280,7 +280,8 @@ describe('week start', () => {
     vi.setSystemTime(stamp)
     await mount()
     await waitFor(() => expect(repo.detail).toHaveBeenCalled())
-    expect(repo.detail.mock.calls[0][1]).toBe(periodStarts(stamp).week)
-    expect(repo.detail.mock.calls[0][1]).toBe(new Date(2026, 10, 30).getTime())
+    expect(repo.detail.mock.calls[0][1]).toBe(periodStarts(stamp).today)
+    expect(repo.detail.mock.calls[0][2]).toBe(periodStarts(stamp).week)
+    expect(repo.detail.mock.calls[0][2]).toBe(new Date(2026, 10, 30).getTime())
   })
 })

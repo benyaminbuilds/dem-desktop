@@ -4,7 +4,7 @@ use rusqlite::{
 };
 use serde::{Deserialize, Serialize};
 
-use super::{new_id, tasks};
+use super::{new_id, projects, tasks};
 use crate::error::AppError;
 
 const MAX_PLANNED_SECONDS: i64 = 3 * 60 * 60;
@@ -12,8 +12,8 @@ const MAX_PLANNED_SECONDS: i64 = 3 * 60 * 60;
 const MAX_EXTEND_SECONDS: i64 = 60 * 60;
 /// A session may be marked completed up to this long before its end time.
 const COMPLETION_TOLERANCE_MS: i64 = 1_500;
-const COLUMNS: &str = "id, task_id, kind, planned_seconds, started_at, ends_at, \
-                       paused_remaining_ms, ended_at, outcome, focused_ms";
+const COLUMNS: &str = "id, task_id, project_id, kind, planned_seconds, started_at, ends_at, \
+                       paused_remaining_ms, ended_at, outcome, focused_ms, timer_total_ms";
 
 macro_rules! sql_text_enum {
     ($ty:ident { $($variant:ident => $text:literal),+ $(,)? }) => {
@@ -69,6 +69,7 @@ sql_text_enum!(SessionOutcome {
 pub struct Session {
     pub id: String,
     pub task_id: Option<String>,
+    pub project_id: Option<String>,
     pub kind: SessionKind,
     pub planned_seconds: i64,
     pub started_at: i64,
@@ -80,6 +81,8 @@ pub struct Session {
     pub outcome: Option<SessionOutcome>,
     /// Time actually spent on the timer (excludes pauses and skipped time).
     pub focused_ms: i64,
+    /// Original timer duration, kept across task changes while paused.
+    pub timer_total_ms: Option<i64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -88,6 +91,7 @@ pub struct NewSession {
     pub kind: SessionKind,
     pub planned_seconds: i64,
     pub task_id: Option<String>,
+    pub project_id: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -103,14 +107,16 @@ fn from_row(row: &Row<'_>) -> rusqlite::Result<Session> {
     Ok(Session {
         id: row.get(0)?,
         task_id: row.get(1)?,
-        kind: row.get(2)?,
-        planned_seconds: row.get(3)?,
-        started_at: row.get(4)?,
-        ends_at: row.get(5)?,
-        paused_remaining_ms: row.get(6)?,
-        ended_at: row.get(7)?,
-        outcome: row.get(8)?,
-        focused_ms: row.get(9)?,
+        project_id: row.get(2)?,
+        kind: row.get(3)?,
+        planned_seconds: row.get(4)?,
+        started_at: row.get(5)?,
+        ends_at: row.get(6)?,
+        paused_remaining_ms: row.get(7)?,
+        ended_at: row.get(8)?,
+        outcome: row.get(9)?,
+        focused_ms: row.get(10)?,
+        timer_total_ms: row.get(11)?,
     })
 }
 
@@ -158,17 +164,29 @@ pub fn start(conn: &Connection, input: NewSession, now: i64) -> Result<Session, 
     if active(conn, now)?.is_some() {
         return Err(AppError::Invalid("a session is already running".into()));
     }
-    if let Some(task_id) = &input.task_id {
-        tasks::get(conn, task_id)?; // NotFound if the task does not exist
+    let task_project_id = if let Some(task_id) = &input.task_id {
+        Some(tasks::get(conn, task_id)?.project_id)
+    } else {
+        None
+    };
+    if let Some(project_id) = &input.project_id {
+        projects::get(conn, project_id)?;
     }
+    if let (Some(project_id), Some(task_project_id)) = (&input.project_id, &task_project_id) {
+        if task_project_id.as_deref() != Some(project_id) {
+            return Err(AppError::Invalid("task does not belong to the selected project".into()));
+        }
+    }
+    let project_id = input.project_id.or_else(|| task_project_id.flatten());
 
     let id = new_id();
     conn.execute(
-        "INSERT INTO focus_session (id, task_id, kind, planned_seconds, started_at, ends_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO focus_session (id, task_id, project_id, kind, planned_seconds, started_at, ends_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         params![
             id,
             input.task_id,
+            project_id,
             input.kind,
             input.planned_seconds,
             now,
@@ -193,10 +211,69 @@ pub fn pause(conn: &Connection, id: &str, now: i64) -> Result<Session, AppError>
     }
     let remaining = (session.ends_at - now).max(0);
     conn.execute(
-        "UPDATE focus_session SET paused_remaining_ms = ?1 WHERE id = ?2",
-        params![remaining, id],
+        "UPDATE focus_session SET paused_remaining_ms = ?1, focused_ms = ?2 WHERE id = ?3",
+        params![
+            remaining,
+            (session.planned_seconds * 1000 - remaining)
+                .clamp(0, session.planned_seconds * 1000),
+            id
+        ],
     )?;
     get(conn, id)
+}
+
+/// Move a paused focus session's remaining time onto a new task. The elapsed
+/// portion is closed against its original task, and the replacement remains paused.
+pub fn retarget_paused(
+    conn: &mut Connection,
+    id: &str,
+    task_id: Option<String>,
+    project_id: Option<String>,
+    now: i64,
+) -> Result<Session, AppError> {
+    let tx = conn.transaction()?;
+    let old = unfinished(&tx, id)?;
+    if old.kind != SessionKind::Focus || old.paused_remaining_ms.is_none() {
+        return Err(AppError::Invalid(
+            "only a paused focus session can change task".into(),
+        ));
+    }
+    let task_project_id = if let Some(task_id) = &task_id {
+        Some(tasks::get(&tx, task_id)?.project_id)
+    } else {
+        None
+    };
+    if let Some(project_id) = &project_id {
+        projects::get(&tx, project_id)?;
+    }
+    if let (Some(project_id), Some(task_project_id)) = (&project_id, &task_project_id) {
+        if task_project_id.as_deref() != Some(project_id) {
+            return Err(AppError::Invalid("task does not belong to the selected project".into()));
+        }
+    }
+    let project_id = project_id.or_else(|| task_project_id.flatten());
+    let remaining = old.paused_remaining_ms.unwrap_or_default();
+    finish(&tx, id, SessionOutcome::Stopped, now)?;
+
+    let next_id = new_id();
+    let planned_seconds = (remaining + 999) / 1000;
+    tx.execute(
+        "INSERT INTO focus_session (id, task_id, project_id, kind, planned_seconds, started_at, ends_at, paused_remaining_ms, timer_total_ms)
+         VALUES (?1, ?2, ?3, 'focus', ?4, ?5, ?6, ?7, ?8)",
+        params![
+            next_id,
+            task_id,
+            project_id,
+            planned_seconds,
+            now,
+            now + remaining,
+            remaining,
+            old.timer_total_ms.unwrap_or(old.planned_seconds * 1000),
+        ],
+    )?;
+    let next = get(&tx, &next_id)?;
+    tx.commit()?;
+    Ok(next)
 }
 
 pub fn resume(conn: &Connection, id: &str, now: i64) -> Result<Session, AppError> {
@@ -333,6 +410,7 @@ mod tests {
             kind: SessionKind::Focus,
             planned_seconds: seconds,
             task_id: None,
+            project_id: None,
         }
     }
 
@@ -362,6 +440,7 @@ mod tests {
             kind: SessionKind::ShortBreak,
             planned_seconds: seconds,
             task_id: None,
+            project_id: None,
         }
     }
 
@@ -557,6 +636,7 @@ mod tests {
                     kind: SessionKind::LongBreak,
                     planned_seconds: 60,
                     task_id: None,
+                    project_id: None,
                 },
                 t,
             )?;
@@ -624,6 +704,7 @@ mod tests {
         for key in [
             "id",
             "taskId",
+            "projectId",
             "kind",
             "plannedSeconds",
             "startedAt",

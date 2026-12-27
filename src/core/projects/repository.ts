@@ -2,7 +2,7 @@ import type { ProjectDetail, ProjectEdit, ProjectRow, ProjectStatus, ProjectTask
 
 export interface ProjectsRepository {
   rows(status: ProjectStatus): Promise<ProjectRow[]>
-  detail(id: string, sinceWeek: number): Promise<ProjectDetail>
+  detail(id: string, sinceToday: number, sinceWeek: number): Promise<ProjectDetail>
   create(title: string): Promise<ProjectRow>
   update(id: string, edit: ProjectEdit): Promise<void>
   setStatus(id: string, status: ProjectStatus): Promise<void>

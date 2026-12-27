@@ -28,6 +28,16 @@ pub async fn session_resume(db: State<'_, Arc<Db>>, id: String) -> Result<Sessio
 }
 
 #[tauri::command]
+pub async fn session_retarget_paused(
+    db: State<'_, Arc<Db>>,
+    id: String,
+    task_id: Option<String>,
+    project_id: Option<String>,
+) -> Result<Session, AppError> {
+    db.with(|c| sessions::retarget_paused(c, &id, task_id, project_id, now_ms()))
+}
+
+#[tauri::command]
 pub async fn session_finish(
     db: State<'_, Arc<Db>>,
     id: String,

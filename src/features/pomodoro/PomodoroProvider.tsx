@@ -38,6 +38,7 @@ import {
   saveTarget,
   type FocusTarget,
 } from "./focusTarget";
+import { publishFocusDataChanged } from "./focusDataChanged";
 
 export interface PomodoroApi {
   ready: boolean;
@@ -54,6 +55,7 @@ export interface PomodoroApi {
   /** The project and task the next focus session counts toward. */
   target: FocusTarget;
   setTarget: (target: FocusTarget) => void;
+  targetChanging: boolean;
   error: string | null;
   selectKind: (kind: SessionKind) => void;
   start: () => Promise<void>;
@@ -105,6 +107,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
   const [selected, setSelected] = useState<SessionKind>("focus");
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
+  const [targetChanging, setTargetChanging] = useState(false);
   const [target, setTargetState] = useState<FocusTarget>(loadTarget);
   const completing = useRef(false);
   const targetRef = useRef(target);
@@ -119,7 +122,19 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
   const setTarget = useCallback((next: FocusTarget) => {
     setTargetState(next);
     saveTarget(next);
-  }, []);
+    const pausedFocus = state?.active?.kind === "focus" && state.active.pausedRemainingMs !== null;
+    if (pausedFocus && state.active && (state.active.taskId !== next.taskId || state.active.projectId !== next.projectId)) {
+      setTargetChanging(true);
+      void repos.sessions
+        .retargetPaused(state.active.id, next.taskId, next.projectId)
+        .then(async () => {
+          setState(await repos.sessions.state());
+          publishFocusDataChanged();
+        })
+        .catch((e: unknown) => setError(errorMessage(e, t("common.somethingWentWrong"))))
+        .finally(() => setTargetChanging(false));
+    }
+  }, [state, t]);
 
   // Other pages choose what to work on ("Start focus"). Take it over while idle; a running
   // session keeps the task it started with, and the choice is picked up when it ends.
@@ -178,6 +193,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
         kind,
         plannedSeconds: configRef.current.durationSeconds[kind],
         taskId: kind === "focus" ? targetRef.current.taskId : null,
+        projectId: kind === "focus" ? targetRef.current.projectId : null,
       });
       await refresh();
     },
@@ -191,6 +207,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
       try {
         await repos.sessions.finish(session.id, "completed");
         const fresh = await refresh();
+        publishFocusDataChanged();
         const next = nextKind(session.kind, "completed", fresh.cycleFocusCount, configRef.current);
         setSelected(next);
 
@@ -234,8 +251,10 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
     () =>
       run(async () => {
         if (!active) return;
+        // Checkpoint elapsed time while preserving the active session and remainder.
         await repos.sessions.pause(active.id);
         await refresh();
+        publishFocusDataChanged();
       }),
     [run, active, refresh],
   );
@@ -256,6 +275,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         await repos.sessions.finish(active.id, "stopped");
         await refresh();
+        publishFocusDataChanged();
         setSelected(active.kind);
       }),
     [run, active, refresh],
@@ -267,6 +287,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         await repos.sessions.finish(active.id, "stopped");
         const fresh = await refresh();
+        publishFocusDataChanged();
         setSelected(nextKind(active.kind, "stopped", fresh.cycleFocusCount, configRef.current));
       }),
     [run, active, refresh],
@@ -291,7 +312,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
 
   const kind = active?.kind ?? selected;
   const plannedMs =
-    (active ? active.plannedSeconds : config.durationSeconds[selected]) * 1000;
+    active?.timerTotalMs ?? (active ? active.plannedSeconds : config.durationSeconds[selected]) * 1000;
 
   // Mirror the timer to the tray icon and the floating timer.
   const snapshot = useMemo<TimerSnapshot>(
@@ -352,6 +373,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
       lastEndedId: state?.lastEnded?.id ?? null,
       target,
       setTarget,
+      targetChanging,
       error,
       selectKind,
       start,
@@ -361,7 +383,7 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
       skip,
       extend,
     }),
-    [ready, state, active, kind, running, remaining, plannedMs, target, setTarget, error, selectKind, start, pause, resume, reset, skip, extend, config],
+    [ready, state, active, kind, running, remaining, plannedMs, target, setTarget, targetChanging, error, selectKind, start, pause, resume, reset, skip, extend, config],
   );
 
   return (

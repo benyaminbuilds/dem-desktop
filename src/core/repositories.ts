@@ -25,6 +25,7 @@ export interface SessionRepository {
   start(input: NewSession): Promise<Session>;
   pause(id: string): Promise<Session>;
   resume(id: string): Promise<Session>;
+  retargetPaused(id: string, taskId: string | null, projectId: string | null): Promise<Session>;
   /** Adds time to a running or paused break. */
   extend(id: string, extraSeconds: number): Promise<Session>;
   finish(id: string, outcome: SessionOutcome): Promise<Session>;
