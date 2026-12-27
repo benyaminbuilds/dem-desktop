@@ -7,7 +7,9 @@
 5. [C] make D a little bit bigger in the icon
 6. [ ] add log and observability 
 7. [ ] responsive for small sizes like mobile 390 px with
-
+8. [ ] user can create new maybe in the maybe page
+9. [ ] reference add rtl and ltr reading easy
+10. [ ] lunch automatically on the system start 
 
 
 ```
