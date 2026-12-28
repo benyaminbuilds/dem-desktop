@@ -29,11 +29,14 @@
   "settings": {
     "title": "การตั้งค่า",
     "sections": {
+      "general": "ทั่วไป",
       "timer": "ตัวจับเวลาสมาธิ",
       "appearance": "รูปลักษณ์",
       "notifications": "การแจ้งเตือน",
       "data": "ข้อมูล"
     },
+    "launchAtLogin": "เปิดเมื่อระบบเริ่มทำงาน",
+    "launchAtLoginDescription": "เปิด DEM เมื่อคุณลงชื่อเข้าใช้คอมพิวเตอร์นี้",
     "language": {
       "title": "ภาษา",
       "description": "เลือกภาษาสำหรับ DEM",

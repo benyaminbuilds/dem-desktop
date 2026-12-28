@@ -29,11 +29,14 @@
   "settings": {
     "title": "सेटिंग्स",
     "sections": {
+      "general": "सामान्य",
       "timer": "फोकस टाइमर",
       "appearance": "दिखावट",
       "notifications": "सूचनाएँ",
       "data": "डेटा"
     },
+    "launchAtLogin": "सिस्टम शुरू होने पर चलाएँ",
+    "launchAtLoginDescription": "इस कंप्यूटर में साइन इन करने पर DEM खोलें",
     "language": {
       "title": "भाषा",
       "description": "DEM की भाषा चुनें",

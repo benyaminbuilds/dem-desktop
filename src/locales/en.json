@@ -29,11 +29,14 @@
   "settings": {
     "title": "Settings",
     "sections": {
+      "general": "General",
       "timer": "Focus timer",
       "appearance": "Appearance",
       "notifications": "Notifications",
       "data": "Data"
     },
+    "launchAtLogin": "Launch at startup",
+    "launchAtLoginDescription": "Open DEM when you sign in to this computer",
     "language": {
       "title": "Language",
       "description": "Choose the language for DEM",

@@ -36,11 +36,16 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             let database = Arc::new(db::Db::open(&dir.join("dem.db"))?);
             app.manage(database.clone());
+            commands::settings::sync_launch_at_startup(app.handle(), &database);
             commands::trash::spawn_maintenance(app.handle().clone());
             session_watch::start(app.handle().clone(), database.clone());
 

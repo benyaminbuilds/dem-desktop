@@ -5,6 +5,7 @@ export type LanguageSetting = "system" | SupportedLocale;
 
 /** Every setting the app keeps, by its key in the `setting` table. */
 export interface Settings {
+  "app.launch_at_startup": boolean;
   "timer.focus_minutes": number;
   "timer.short_break_minutes": number;
   "timer.long_break_minutes": number;

@@ -29,11 +29,14 @@
   "settings": {
     "title": "Pengaturan",
     "sections": {
+      "general": "Umum",
       "timer": "Timer fokus",
       "appearance": "Tampilan",
       "notifications": "Notifikasi",
       "data": "Data"
     },
+    "launchAtLogin": "Jalankan saat sistem mulai",
+    "launchAtLoginDescription": "Buka DEM saat Anda masuk ke komputer ini",
     "language": {
       "title": "Bahasa",
       "description": "Pilih bahasa DEM",

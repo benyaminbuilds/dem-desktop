@@ -6,7 +6,7 @@
 4. [ ] responsive for small sizes like mobile 390 px with
 5. [ ] user can create new maybe in the maybe page
 6. [ ] reference add rtl and ltr reading easy
-7.  [ ] lunch automatically on the system start 
+7. [ ] lunch automatically on the system start 
 
 
 ```

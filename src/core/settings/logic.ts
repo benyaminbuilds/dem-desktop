@@ -3,6 +3,7 @@ import type { LanguageSetting, NumberSettingKey, SettingKey, Settings, ThemeSett
 import { isSupportedLocale } from "@/locales/registry";
 
 export const DEFAULT_SETTINGS: Settings = {
+  "app.launch_at_startup": true,
   "timer.focus_minutes": 25,
   "timer.short_break_minutes": 5,
   "timer.long_break_minutes": 15,
@@ -66,11 +67,12 @@ export function parseSettings(raw: Record<string, string>): Settings {
     const n = parseWholeNumber(raw[key] ?? "");
     if (n !== null && validate(key, n) === null) out[key] = n;
   };
-  const flag = (key: "timer.auto_start_breaks" | "timer.auto_start_focus" | "timer.show_floating_on_close" | "timer.show_mini_on_close" | "timer.show_next_actions_on_close" | "notifications.desktop" | "notifications.sound") => {
+  const flag = (key: "app.launch_at_startup" | "timer.auto_start_breaks" | "timer.auto_start_focus" | "timer.show_floating_on_close" | "timer.show_mini_on_close" | "timer.show_next_actions_on_close" | "notifications.desktop" | "notifications.sound") => {
     if (raw[key] === "true") out[key] = true;
     else if (raw[key] === "false") out[key] = false;
   };
   (Object.keys(LIMITS) as NumberSettingKey[]).forEach(number);
+  flag("app.launch_at_startup");
   flag("timer.auto_start_breaks");
   flag("timer.auto_start_focus");
   flag("timer.show_floating_on_close");

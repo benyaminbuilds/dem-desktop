@@ -29,11 +29,14 @@
   "settings": {
     "title": "Ajustes",
     "sections": {
+      "general": "General",
       "timer": "Temporizador de concentración",
       "appearance": "Apariencia",
       "notifications": "Notificaciones",
       "data": "Datos"
     },
+    "launchAtLogin": "Iniciar al arrancar",
+    "launchAtLoginDescription": "Abrir DEM al iniciar sesión en este equipo",
     "language": {
       "title": "Idioma",
       "description": "Elige el idioma de DEM",

@@ -10,7 +10,7 @@ import { Segmented, inputClass } from "@/features/inbox/ui";
 import { cn } from "@/lib/utils";
 import { isSupportedLocale } from "@/locales/registry";
 
-type SwitchKey = "timer.auto_start_breaks" | "timer.auto_start_focus" | "timer.show_floating_on_close" | "timer.show_mini_on_close" | "timer.show_next_actions_on_close" | "notifications.desktop" | "notifications.sound";
+type SwitchKey = "app.launch_at_startup" | "timer.auto_start_breaks" | "timer.auto_start_focus" | "timer.show_floating_on_close" | "timer.show_mini_on_close" | "timer.show_next_actions_on_close" | "notifications.desktop" | "notifications.sound";
 const WINDOW_KEYS = { floating: "floating", mini: "mini", nextActions: "nextActions" } as const;
 const DROPDOWN_CHEVRON = "⌄";
 
@@ -266,7 +266,7 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const settings = useSettings();
   const theme = useTheme();
-  const [active, setActive] = useState<"timer" | "appearance" | "notifications" | "data">("timer");
+  const [active, setActive] = useState<"general" | "timer" | "appearance" | "notifications" | "data">("general");
   const [problem, setProblem] = useState<string | null>(null);
   const reason = (e: unknown) =>
     e instanceof Error && e.message ? e.message : t("common.somethingWentWrong");
@@ -281,6 +281,7 @@ export function SettingsPage() {
   }
 
   const sections = [
+    { id: "general", label: t("settings.sections.general") },
     { id: "timer", label: t("settings.sections.timer") },
     { id: "appearance", label: t("settings.sections.appearance") },
     { id: "notifications", label: t("settings.sections.notifications") },
@@ -337,6 +338,11 @@ export function SettingsPage() {
             {problem}
           </p>
         )}
+
+        <section id="general" aria-labelledby="general-title" className="flex scroll-mt-8 flex-col">
+          <h2 id="general-title" className="m-0 mb-1 text-lg font-semibold">{t("settings.sections.general")}</h2>
+          {toggle("app.launch_at_startup", t("settings.launchAtLogin"), t("settings.launchAtLoginDescription"))}
+        </section>
 
         <section id="timer" aria-labelledby="timer-title" className="flex scroll-mt-8 flex-col">
           <h2 id="timer-title" className="m-0 mb-1 text-lg font-semibold">{t("settings.sections.timer")}</h2>

@@ -133,6 +133,8 @@ describe("switches", () => {
 
   it("start with the defaults from the design: breaks on, focus off", () => {
     render(<SettingsPage />);
+    expect(sw("Launch at startup").checked).toBe(true);
+    expect(screen.getByText("Open DEM when you sign in to this computer")).toBeTruthy();
     expect(sw("Start breaks automatically").checked).toBe(true);
     expect(sw("Start focus automatically").checked).toBe(false);
     expect(sw("Desktop notification").checked).toBe(true);
@@ -146,6 +148,8 @@ describe("switches", () => {
   it("save each one under its own key", async () => {
     const user = userEvent.setup();
     render(<SettingsPage />);
+    await user.click(sw("Launch at startup"));
+    await waitFor(() => expect(repo.set).toHaveBeenLastCalledWith("app.launch_at_startup", "true"));
     await user.click(sw("Start breaks automatically"));
     await waitFor(() => expect(repo.set).toHaveBeenLastCalledWith("timer.auto_start_breaks", "false"));
     await user.click(sw("Start focus automatically"));
@@ -264,11 +268,11 @@ describe("page", () => {
     const user = userEvent.setup();
     render(<SettingsPage />);
     const nav = within(screen.getByRole("navigation", { name: "Settings" }));
-    expect(nav.getAllByRole("link").map((a) => a.textContent)).toEqual(["Focus timer", "Appearance", "Notifications", "Data"]);
-    expect(nav.getByRole("link", { name: "Focus timer" }).getAttribute("aria-current")).toBe("page");
+    expect(nav.getAllByRole("link").map((a) => a.textContent)).toEqual(["General", "Focus timer", "Appearance", "Notifications", "Data"]);
+    expect(nav.getByRole("link", { name: "General" }).getAttribute("aria-current")).toBe("page");
     await user.click(nav.getByRole("link", { name: "Notifications" }));
     expect(nav.getByRole("link", { name: "Notifications" }).getAttribute("aria-current")).toBe("page");
-    expect(nav.getByRole("link", { name: "Focus timer" }).hasAttribute("aria-current")).toBe(false);
+    expect(nav.getByRole("link", { name: "General" }).hasAttribute("aria-current")).toBe(false);
   });
 
   it("says where the data lives", () => {

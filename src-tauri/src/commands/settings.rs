@@ -4,9 +4,42 @@ use std::sync::Arc;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 
-use crate::db::{settings, Db};
+use tauri_plugin_autostart::ManagerExt;
+
+use crate::db::{Db, settings};
 use crate::error::AppError;
 use crate::tray::{self, Tray};
+
+const LAUNCH_AT_STARTUP: &str = "app.launch_at_startup";
+
+fn set_launch_at_startup(app: &AppHandle, enabled: bool) -> Result<(), AppError> {
+    let manager = app.autolaunch();
+    let result = if enabled {
+        manager.enable()
+    } else {
+        manager.disable()
+    };
+    result.map_err(|error| {
+        eprintln!("[dem] launch at startup: {error}");
+        AppError::Invalid("Could not change launch at startup".to_string())
+    })
+}
+
+/// Makes the operating system match the saved preference. A failure is logged and ignored so DEM still opens.
+pub fn sync_launch_at_startup(app: &AppHandle, db: &Db) {
+    let wanted = db
+        .with(|conn| Ok(settings::get_bool(conn, LAUNCH_AT_STARTUP, true)))
+        .unwrap_or(true);
+    match app.autolaunch().is_enabled() {
+        Ok(current) if current == wanted => {}
+        Ok(_) => {
+            if let Err(error) = set_launch_at_startup(app, wanted) {
+                eprintln!("[dem] {error}");
+            }
+        }
+        Err(error) => eprintln!("[dem] launch at startup: {error}"),
+    }
+}
 
 #[derive(Serialize, Clone)]
 struct Changed {
@@ -27,7 +60,26 @@ pub async fn setting_set(
     key: String,
     value: String,
 ) -> Result<String, AppError> {
+    let previous = if key == LAUNCH_AT_STARTUP {
+        Some(db.with(|c| Ok(settings::get_bool(c, LAUNCH_AT_STARTUP, true)))?)
+    } else {
+        None
+    };
     let stored = db.with(|c| settings::set(c, &key, &value))?;
+    if key == LAUNCH_AT_STARTUP
+        && let Err(error) = set_launch_at_startup(&app, stored == "true")
+    {
+        if let Some(previous) = previous {
+            let _ = db.with(|c| {
+                settings::set(
+                    c,
+                    LAUNCH_AT_STARTUP,
+                    if previous { "true" } else { "false" },
+                )
+            });
+        }
+        return Err(error);
+    }
     let _ = app.emit(
         "setting-changed",
         Changed {

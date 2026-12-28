@@ -29,11 +29,14 @@
   "settings": {
     "title": "設定",
     "sections": {
+      "general": "一般",
       "timer": "集中タイマー",
       "appearance": "外観",
       "notifications": "通知",
       "data": "データ"
     },
+    "launchAtLogin": "システム起動時に起動",
+    "launchAtLoginDescription": "このコンピュータにサインインしたときに DEM を開く",
     "language": {
       "title": "言語",
       "description": "DEM の言語を選択",

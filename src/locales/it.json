@@ -29,11 +29,14 @@
   "settings": {
     "title": "Impostazioni",
     "sections": {
+      "general": "Generale",
       "timer": "Timer di concentrazione",
       "appearance": "Aspetto",
       "notifications": "Notifiche",
       "data": "Dati"
     },
+    "launchAtLogin": "Avvia all'avvio del sistema",
+    "launchAtLoginDescription": "Apri DEM quando accedi a questo computer",
     "language": {
       "title": "Lingua",
       "description": "Scegli la lingua di DEM",

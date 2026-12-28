@@ -29,11 +29,14 @@
   "settings": {
     "title": "Настройки",
     "sections": {
+      "general": "Общие",
       "timer": "Таймер концентрации",
       "appearance": "Оформление",
       "notifications": "Уведомления",
       "data": "Данные"
     },
+    "launchAtLogin": "Запускать при старте системы",
+    "launchAtLoginDescription": "Открывать DEM при входе в эту систему",
     "language": {
       "title": "Язык",
       "description": "Выберите язык DEM",

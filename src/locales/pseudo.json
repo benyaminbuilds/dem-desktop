@@ -29,11 +29,14 @@
   "settings": {
     "title": "[Şëëţţîîñğş]",
     "sections": {
+      "general": "[Ĝëëñëëŕåål]",
       "timer": "[Føøçüş ţîîmëëŕ]",
       "appearance": "[Ååþþëëååŕååñçëë]",
       "notifications": "[Ñøøţîîƒîîçååţîîøøñş]",
       "data": "[Đååţåå]"
     },
+    "launchAtLogin": "[Łååûûñçĥ ååţ şţååŕţûûþ]",
+    "launchAtLoginDescription": "[Øøþëëñ ĐËËṀ ŵĥëëñ ýýøøûû şîîĝñ îîn]",
     "language": {
       "title": "[Ľååñğüååğëë]",
       "description": "[Çħøøşëë ţħëë ľååñğüååğëë ƒøøŕ ÐËM]",

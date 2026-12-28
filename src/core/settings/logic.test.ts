@@ -21,6 +21,7 @@ describe("parseSettings", () => {
       "focus.target": '{"taskTitle":"x"}',
     });
     expect(s).toEqual({
+      "app.launch_at_startup": true,
       "timer.focus_minutes": 50,
       "timer.short_break_minutes": 10,
       "timer.long_break_minutes": 30,

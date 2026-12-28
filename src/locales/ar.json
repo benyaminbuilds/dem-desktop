@@ -29,11 +29,14 @@
   "settings": {
     "title": "الإعدادات",
     "sections": {
+      "general": "عام",
       "timer": "مؤقت التركيز",
       "appearance": "المظهر",
       "notifications": "الإشعارات",
       "data": "البيانات"
     },
+    "launchAtLogin": "التشغيل عند بدء النظام",
+    "launchAtLoginDescription": "افتح DEM عند تسجيل الدخول إلى هذا الجهاز",
     "language": {
       "title": "اللغة",
       "description": "اختر لغة DEM",

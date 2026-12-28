@@ -29,11 +29,14 @@
   "settings": {
     "title": "设置",
     "sections": {
+      "general": "常规",
       "timer": "专注计时器",
       "appearance": "外观",
       "notifications": "通知",
       "data": "数据"
     },
+    "launchAtLogin": "开机时启动",
+    "launchAtLoginDescription": "登录此电脑时打开 DEM",
     "language": {
       "title": "语言",
       "description": "选择 DEM 的显示语言",

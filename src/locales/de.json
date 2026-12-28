@@ -29,11 +29,14 @@
   "settings": {
     "title": "Einstellungen",
     "sections": {
+      "general": "Allgemein",
       "timer": "Fokus-Timer",
       "appearance": "Erscheinungsbild",
       "notifications": "Benachrichtigungen",
       "data": "Daten"
     },
+    "launchAtLogin": "Beim Systemstart starten",
+    "launchAtLoginDescription": "DEM öffnen, wenn du dich an diesem Computer anmeldest",
     "language": {
       "title": "Sprache",
       "description": "Sprache für DEM wählen",

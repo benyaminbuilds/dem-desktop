@@ -29,11 +29,14 @@
   "settings": {
     "title": "ڕێکخستنەکان",
     "sections": {
+      "general": "گشتی",
       "timer": "کاتژمێری سەرنج",
       "appearance": "ڕووکار",
       "notifications": "ئاگادارکردنەوەکان",
       "data": "داتا"
     },
+    "launchAtLogin": "کردنەوە لەگەڵ دەستپێکی سیستەم",
+    "launchAtLoginDescription": "DEM بکەرەوە کاتێک دەچیتە ناو ئەم کۆمپیوتەرە",
     "language": {
       "title": "زمان",
       "description": "زمانی DEM هەڵبژێرە",

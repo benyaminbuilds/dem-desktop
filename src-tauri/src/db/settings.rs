@@ -22,6 +22,7 @@ enum Kind {
 }
 
 const SETTINGS: &[(&str, Kind)] = &[
+    ("app.launch_at_startup", Kind::Bool),
     ("timer.focus_minutes", Kind::Int(1, 180)),
     ("timer.short_break_minutes", Kind::Int(1, 60)),
     ("timer.long_break_minutes", Kind::Int(1, 120)),
@@ -269,6 +270,9 @@ mod tests {
     #[test]
     fn switches_and_choices_accept_only_their_own_words() {
         with_db(|c| {
+            assert!(set(c, "app.launch_at_startup", "true").is_ok());
+            assert!(set(c, "app.launch_at_startup", "false").is_ok());
+            assert!(set(c, "app.launch_at_startup", "yes").is_err());
             assert!(set(c, "timer.auto_start_breaks", "true").is_ok());
             for bad in ["yes", "1", "True", ""] {
                 assert!(set(c, "timer.auto_start_breaks", bad).is_err(), "{bad:?}");

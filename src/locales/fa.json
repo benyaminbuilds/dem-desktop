@@ -29,11 +29,14 @@
   "settings": {
     "title": "تنظیمات",
     "sections": {
+      "general": "عمومی",
       "timer": "زمان‌سنج تمرکز",
       "appearance": "ظاهر",
       "notifications": "اعلان‌ها",
       "data": "داده‌ها"
     },
+    "launchAtLogin": "اجرا هنگام روشن شدن سیستم",
+    "launchAtLoginDescription": "DEM را هنگام ورود به این رایانه باز کن",
     "language": {
       "title": "زبان",
       "description": "زبان DEM را انتخاب کنید",

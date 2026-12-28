@@ -29,11 +29,14 @@
   "settings": {
     "title": "Ayarlar",
     "sections": {
+      "general": "Genel",
       "timer": "Odaklanma zamanlayıcısı",
       "appearance": "Görünüm",
       "notifications": "Bildirimler",
       "data": "Veriler"
     },
+    "launchAtLogin": "Sistem açılışında başlat",
+    "launchAtLoginDescription": "Bu bilgisayarda oturum açıldığında DEM'i aç",
     "language": {
       "title": "Dil",
       "description": "DEM dilini seçin",
