@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "Возможно, когда-нибудь",
+    "newIdea": "Новая идея",
+    "editIdea": "Редактировать идею",
+    "ideaTitle": "Название",
+    "description": "Описание",
+    "createIdea": "Создать идею",
+    "saveIdea": "Сохранить изменения",
+    "created": "Идея создана",
     "count_one": "{{count}} на потом",
     "count_other": "{{count}} на потом",
     "search": "Поиск",

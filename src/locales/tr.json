@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "Belki bir gün",
+    "newIdea": "Yeni Fikir",
+    "editIdea": "Fikri Düzenle",
+    "ideaTitle": "Başlık",
+    "description": "Açıklama",
+    "createIdea": "Fikir Oluştur",
+    "saveIdea": "Değişiklikleri kaydet",
+    "created": "Fikir oluşturuldu",
     "count_one": "Daha sonra için {{count}}",
     "count_other": "Daha sonra için {{count}}",
     "search": "Ara",

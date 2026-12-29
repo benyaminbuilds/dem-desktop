@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "สักวันหนึ่ง",
+    "newIdea": "ไอเดียใหม่",
+    "editIdea": "แก้ไขไอเดีย",
+    "ideaTitle": "ชื่อเรื่อง",
+    "description": "คำอธิบาย",
+    "createIdea": "สร้างไอเดีย",
+    "saveIdea": "บันทึกการเปลี่ยนแปลง",
+    "created": "สร้างไอเดียแล้ว",
     "count_one": "{{count}} สำหรับภายหลัง",
     "count_other": "{{count}} สำหรับภายหลัง",
     "search": "ค้นหา",

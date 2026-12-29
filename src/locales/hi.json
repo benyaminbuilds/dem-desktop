@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "शायद किसी दिन",
+    "newIdea": "नया आइडिया",
+    "editIdea": "आइडिया संपादित करें",
+    "ideaTitle": "शीर्षक",
+    "description": "विवरण",
+    "createIdea": "आइडिया बनाएँ",
+    "saveIdea": "बदलाव सेव करें",
+    "created": "आइडिया बनाया गया",
     "count_one": "बाद के लिए {{count}}",
     "count_other": "बाद के लिए {{count}}",
     "search": "खोजें",

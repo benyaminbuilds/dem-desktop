@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "以后再说",
+    "newIdea": "新建想法",
+    "editIdea": "编辑想法",
+    "ideaTitle": "标题",
+    "description": "描述",
+    "createIdea": "创建想法",
+    "saveIdea": "保存更改",
+    "created": "已创建想法",
     "count_one": "稍后处理 {{count}} 项",
     "count_other": "稍后处理 {{count}} 项",
     "search": "搜索",

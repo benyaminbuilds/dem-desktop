@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "いつかきっと",
+    "newIdea": "新しいアイデア",
+    "editIdea": "アイデアを編集",
+    "ideaTitle": "タイトル",
+    "description": "説明",
+    "createIdea": "アイデアを作成",
+    "saveIdea": "変更を保存",
+    "created": "アイデアを作成しました",
     "count_one": "後で見る{{count}}件",
     "count_other": "後で{{count}}件",
     "search": "検索",

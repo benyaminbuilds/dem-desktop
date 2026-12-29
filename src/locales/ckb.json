@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "لەوانەیە ڕۆژێک",
+    "newIdea": "بیرۆکەی نوێ",
+    "editIdea": "دەستکاریی بیرۆکە",
+    "ideaTitle": "ناونیشان",
+    "description": "وەسف",
+    "createIdea": "بیرۆکە دروست بکە",
+    "saveIdea": "گۆڕانکارییەکان پاشەکەوت بکە",
+    "created": "بیرۆکە دروست کرا",
     "count_one": "{{count}} بۆ دواتر",
     "count_other": "{{count}} بۆ دواتر",
     "search": "گەڕان",

@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "Mungkin suatu hari nanti",
+    "newIdea": "Ide Baru",
+    "editIdea": "Edit Ide",
+    "ideaTitle": "Judul",
+    "description": "Deskripsi",
+    "createIdea": "Buat Ide",
+    "saveIdea": "Simpan perubahan",
+    "created": "Ide dibuat",
     "count_one": "{{count}} untuk nanti",
     "count_other": "{{count}} untuk nanti",
     "search": "Cari",

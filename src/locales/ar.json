@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "ربما يومًا ما",
+    "newIdea": "فكرة جديدة",
+    "editIdea": "تعديل الفكرة",
+    "ideaTitle": "العنوان",
+    "description": "الوصف",
+    "createIdea": "إنشاء فكرة",
+    "saveIdea": "حفظ التغييرات",
+    "created": "تم إنشاء الفكرة",
     "count_one": "{{count}} لوقت لاحق",
     "count_other": "{{count}} لوقت لاحق",
     "search": "بحث",

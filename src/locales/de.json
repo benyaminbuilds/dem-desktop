@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "Vielleicht eines Tages",
+    "newIdea": "Neue Idee",
+    "editIdea": "Idee bearbeiten",
+    "ideaTitle": "Titel",
+    "description": "Beschreibung",
+    "createIdea": "Idee erstellen",
+    "saveIdea": "Änderungen speichern",
+    "created": "Idee erstellt",
     "count_one": "{{count}} für später",
     "count_other": "{{count}} für später",
     "search": "Suche",

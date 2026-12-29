@@ -564,6 +564,13 @@
   },
   "maybeOneDay": {
     "title": "شاید روزی",
+    "newIdea": "ایده جدید",
+    "editIdea": "ویرایش ایده",
+    "ideaTitle": "عنوان",
+    "description": "توضیحات",
+    "createIdea": "ایجاد ایده",
+    "saveIdea": "ذخیره تغییرات",
+    "created": "ایده ایجاد شد",
     "count_one": "{{count}} مورد برای بعد",
     "count_other": "{{count}} مورد برای بعد",
     "search": "جست‌وجو",
