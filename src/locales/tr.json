@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "Ana",
+    "more": "Daha fazla",
     "assistant": "Asistan",
     "pomodoro": "Pomodoro",
     "inbox": "Gelen kutusu",
@@ -701,6 +702,9 @@
     "showPanel": "Netleştirme panelini göster",
     "search": "Gelen kutusunda ara",
     "filterByType": "Türe göre filtrele",
+    "closeFilters": "Kapat",
+    "resetFilters": "Sıfırla",
+    "applyFilters": "Uygula",
     "sort": "Sırala",
     "types": {
       "all": "Tümü",

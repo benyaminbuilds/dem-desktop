@@ -7,9 +7,10 @@ export function Segmented<T extends string>(props: {
   value: T
   options: { value: T; label: string }[]
   onChange: (v: T) => void
+  mobileFullWidth?: boolean
 }) {
   return (
-    <div role="group" aria-label={props.label} className="inline-flex gap-0.5 rounded-full bg-muted p-1">
+    <div role="group" aria-label={props.label} className={cn('inline-flex gap-0.5 rounded-full bg-muted p-1', props.mobileFullWidth && 'max-[640px]:flex max-[640px]:w-full')}>
       {props.options.map((o) => {
         const on = o.value === props.value
         return (
@@ -20,6 +21,7 @@ export function Segmented<T extends string>(props: {
             onClick={() => props.onChange(o.value)}
             className={cn(
               'min-h-11 cursor-pointer rounded-full border px-3.5 text-sm',
+              props.mobileFullWidth && 'max-[640px]:min-w-0 max-[640px]:flex-1',
               on ? 'border-border bg-card font-semibold' : 'border-transparent text-muted-foreground',
             )}
           >

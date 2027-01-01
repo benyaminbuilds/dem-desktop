@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "主导航",
+    "more": "更多",
     "assistant": "助手",
     "pomodoro": "番茄钟",
     "inbox": "收集箱",
@@ -701,6 +702,9 @@
     "showPanel": "显示整理面板",
     "search": "搜索收件箱",
     "filterByType": "按类型筛选",
+    "closeFilters": "关闭",
+    "resetFilters": "重置",
+    "applyFilters": "应用",
     "sort": "排序",
     "types": {
       "all": "全部",

@@ -89,6 +89,11 @@ export function MaybePage() {
     setPanelMode('new')
   }
   const openIdea = (id: string) => {
+    if (panelMode === 'edit' && selectedId === id) {
+      setSelectedId(null)
+      setPanelMode('closed')
+      return
+    }
     const task = rows.find((row) => row.id === id)
     if (!task) return
     setSelectedId(id)
@@ -138,7 +143,7 @@ export function MaybePage() {
       </section>
       {panelMode !== 'closed' && <ResizableSidePanel label={t('nextActions.details.panelLabel')} initialWidth={400} className="gap-5 border-s border-border bg-card p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="m-0 text-lg font-semibold">{t(panelMode === 'new' ? 'maybeOneDay.newIdea' : 'maybeOneDay.editIdea')}</h2>
+          <h2 className="m-0 text-lg font-semibold">{panelMode === 'new' ? t('maybeOneDay.newIdea') : draftTitle}</h2>
           <button type="button" aria-label={t('nextActions.dismiss')} onClick={() => setPanelMode('closed')} className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground"><X size={16} aria-hidden="true" /></button>
         </div>
         <Field id="idea-title" label={t('maybeOneDay.ideaTitle')}>

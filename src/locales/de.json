@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "Hauptfenster",
+    "more": "Mehr",
     "assistant": "Assistent",
     "pomodoro": "Pomodoro",
     "inbox": "Posteingang",
@@ -701,6 +702,9 @@
     "showPanel": "Erläuterungsfeld anzeigen",
     "search": "Posteingang durchsuchen",
     "filterByType": "Nach Typ filtern",
+    "closeFilters": "Schließen",
+    "resetFilters": "Zurücksetzen",
+    "applyFilters": "Anwenden",
     "sort": "Sortieren",
     "types": {
       "all": "Alle",

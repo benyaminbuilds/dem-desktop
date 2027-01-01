@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "หลัก",
+    "more": "เพิ่มเติม",
     "assistant": "ผู้ช่วย",
     "pomodoro": "โปโมโดโร",
     "inbox": "กล่องข้อความ",
@@ -701,6 +702,9 @@
     "showPanel": "แสดงแผงชี้แจง",
     "search": "ค้นหากล่องจดหมาย",
     "filterByType": "กรองตามประเภท",
+    "closeFilters": "ปิด",
+    "resetFilters": "รีเซ็ต",
+    "applyFilters": "ใช้",
     "sort": "จัดเรียง",
     "types": {
       "all": "ทั้งหมด",

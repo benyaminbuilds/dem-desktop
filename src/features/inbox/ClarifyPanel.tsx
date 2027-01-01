@@ -64,7 +64,8 @@ export function ClarifyPanel(props: {
     )
 
   return (
-    <ResizableSidePanel label={t("inbox.clarify.panelLabel")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("inbox.clarify.panelLabel")} initialWidth={400} className="inbox-clarify-sheet z-50 gap-[18px] border-s border-border bg-card p-6 max-[640px]:rounded-t-2xl max-[640px]:border-t max-[640px]:border-s-0 max-[640px]:px-4 max-[640px]:pt-3 max-[640px]:pb-[calc(env(safe-area-inset-bottom)+1rem)] min-[641px]:z-auto">
+      <div aria-hidden="true" className="mx-auto -mt-1 mb-1 hidden h-1 w-9 flex-none rounded-full bg-muted-foreground/40 max-[640px]:block" />
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-0.5">
           <h2 className="m-0 text-base font-semibold">{t("inbox.clarify.title")}</h2>
@@ -190,7 +191,7 @@ export function ClarifyPanel(props: {
           </p>
         )}
 
-        <div className="mt-auto flex items-center gap-2.5 border-t border-border pt-3.5">
+        <div className="mt-auto flex items-center gap-2.5 border-t border-border py-3.5">
           {actionable === 'yes' && (
             <button
               type="submit"

@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "Principale",
+    "more": "Altro",
     "assistant": "Assistente",
     "pomodoro": "Pomodoro",
     "inbox": "Posta in arrivo",
@@ -701,6 +702,9 @@
     "showPanel": "Mostra il pannello di chiarimento",
     "search": "Cerca nella posta in arrivo",
     "filterByType": "Filtra per tipo",
+    "closeFilters": "Chiudi",
+    "resetFilters": "Reimposta",
+    "applyFilters": "Applica",
     "sort": "Ordina",
     "types": {
       "all": "Tutto",

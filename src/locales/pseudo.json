@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "[Mååîîñ ñååvîîğååţîîøøñ]",
+    "more": "[Møøŕëë]",
     "assistant": "[Ååşşîîşţååñţ]",
     "pomodoro": "[Þøømøøđøøŕøø]",
     "inbox": "[Îîñɓøøx]",
@@ -701,6 +702,9 @@
     "showPanel": "[Şħøøŵ çľååŕîîƒý þååñëëľ]",
     "search": "[Şëëååŕçħ îîñɓøøx]",
     "filterByType": "[Fîîľţëëŕ ɓý ţýþëë]",
+    "closeFilters": "[Çľøøşë]",
+    "resetFilters": "[Řëëşëëţ]",
+    "applyFilters": "[Ååþþľý]",
     "sort": "[Şøøŕţ]",
     "types": {
       "all": "[Ååľľ]",

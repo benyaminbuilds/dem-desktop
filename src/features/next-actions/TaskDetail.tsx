@@ -76,7 +76,8 @@ export function TaskDetail(props: {
   }
 
   return (
-    <ResizableSidePanel label={t("nextActions.details.panelLabel")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("nextActions.details.panelLabel")} initialWidth={400} className="next-action-detail-sheet z-50 gap-[18px] border-s border-border bg-card p-6 max-[640px]:rounded-t-2xl max-[640px]:border-t max-[640px]:border-s-0 max-[640px]:px-4 max-[640px]:pt-3 max-[640px]:pb-[calc(env(safe-area-inset-bottom)+1rem)] min-[641px]:z-auto">
+      <div aria-hidden="true" className="mx-auto -mt-1 mb-1 hidden h-1 w-9 flex-none rounded-full bg-muted-foreground/40 max-[640px]:block" />
       <div className="flex items-center justify-between gap-3">
         <SectionLabel>{t("nextActions.details.nextAction")}</SectionLabel>
         <button type="button" aria-label={t("nextActions.dismiss")} onClick={props.onClose} className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground">

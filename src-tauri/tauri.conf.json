@@ -15,7 +15,7 @@
         "title": "DEM",
         "width": 1080,
         "height": 980,
-        "minWidth": 800,
+        "minWidth": 320,
         "minHeight": 600
       }
     ],

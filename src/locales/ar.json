@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "الرئيسية",
+    "more": "المزيد",
     "assistant": "المساعد",
     "pomodoro": "تقنية بومودورو",
     "inbox": "صندوق الوارد",
@@ -701,6 +702,9 @@
     "showPanel": "إظهار لوحة التوضيح",
     "search": "البحث في البريد الوارد",
     "filterByType": "التصفية حسب النوع",
+    "closeFilters": "إغلاق",
+    "resetFilters": "إعادة تعيين",
+    "applyFilters": "تطبيق",
     "sort": "فرز",
     "types": {
       "all": "الكل",

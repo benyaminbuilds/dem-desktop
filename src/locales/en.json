@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "Main",
+    "more": "More",
     "assistant": "Assistant",
     "pomodoro": "Pomodoro",
     "inbox": "Inbox",
@@ -701,6 +702,9 @@
     "showPanel": "Show clarify panel",
     "search": "Search inbox",
     "filterByType": "Filter by type",
+    "closeFilters": "Close",
+    "resetFilters": "Reset",
+    "applyFilters": "Apply",
     "sort": "Sort",
     "types": {
       "all": "All",

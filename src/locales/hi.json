@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "मुख्य",
+    "more": "अधिक",
     "assistant": "असिस्टेंट",
     "pomodoro": "पोमोडोरो",
     "inbox": "इनबॉक्स",
@@ -701,6 +702,9 @@
     "showPanel": "स्पष्ट पैनल दिखाएं",
     "search": "इनबॉक्स खोजें",
     "filterByType": "प्रकार के अनुसार फ़िल्टर करें",
+    "closeFilters": "बंद करें",
+    "resetFilters": "रीसेट करें",
+    "applyFilters": "लागू करें",
     "sort": "क्रमबद्ध करें",
     "types": {
       "all": "सभी",

@@ -42,6 +42,16 @@ async function chooseOption(user: UserEvent, trigger: HTMLElement, option: strin
 }
 
 beforeEach(() => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }))
   rows = [
     task('a', 'Write copy', { projectId: 'p1', projectTitle: 'Website', notes: 'first draft', estimateMin: 25 }),
     task('b', 'Fix bug', { quadrant: 'do_first', estimateMin: 90 }),
@@ -61,7 +71,7 @@ beforeEach(() => {
   repo.setSubtaskDone.mockImplementation(async (id: string, done: boolean) => { subs = subs.map((s) => (s.id === id ? { ...s, done } : s)) })
   repo.deleteSubtask.mockImplementation(async (id: string) => { subs = subs.filter((s) => s.id !== id) })
 })
-afterEach(() => { cleanup(); vi.clearAllMocks() })
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals() })
 
 describe('List view', () => {
   it('shows rows, the count and the first task in the detail panel', async () => {
@@ -84,6 +94,60 @@ describe('List view', () => {
     expect(router.state.location.search).toBe('?quadrant=do_first')
     expect(await screen.findByRole('button', { name: 'Fix bug' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Write copy' })).toBeNull()
+  })
+
+  it('searches and selects a project in the mobile filter sheet, preserving other drafts', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 640px)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+    const user = userEvent.setup()
+    const router = mount()
+    await screen.findByText('3 to do')
+    await user.click(screen.getByRole('button', { name: 'Filter' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Filter' })
+    await user.click(within(dialog).getByRole('button', { name: 'Do first' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Project: All projects' }))
+    await user.type(within(dialog).getByRole('searchbox', { name: 'Search' }), 'Home')
+    await user.click(within(dialog).getByRole('button', { name: 'Home' }))
+
+    expect(within(dialog).getByRole('button', { name: 'Do first' }).getAttribute('aria-pressed')).toBe('true')
+    expect(within(dialog).getByRole('button', { name: 'Project: Home' })).toBeTruthy()
+    await user.click(within(dialog).getByRole('button', { name: 'Apply' }))
+
+    await waitFor(() => expect(router.state.location.search).toContain('project=p2'))
+    await waitFor(() => expect(repo.list).toHaveBeenLastCalledWith(expect.objectContaining({ projectId: 'p2', quadrant: 'do_first' })))
+  })
+
+  it('clears the project filter by choosing All projects in the mobile picker', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 640px)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+    const user = userEvent.setup()
+    const router = mount('/next-actions?project=p2')
+    await screen.findByText('3 to do')
+    await user.click(screen.getByRole('button', { name: 'Filter' }))
+    const dialog = screen.getByRole('dialog', { name: 'Filter' })
+    await user.click(within(dialog).getByRole('button', { name: 'Project: Home' }))
+    await user.click(within(dialog).getByRole('button', { name: 'All projects' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Apply' }))
+
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    await waitFor(() => expect(repo.list).toHaveBeenLastCalledWith(expect.objectContaining({ projectId: undefined })))
   })
 
   it('Finish shows the toast, selects the next task, and Undo reopens', async () => {

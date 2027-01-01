@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "メイン",
+    "more": "もっと",
     "assistant": "アシスタント",
     "pomodoro": "ポモドーロ",
     "inbox": "受信トレイ",
@@ -701,6 +702,9 @@
     "showPanel": "明確化パネルを表示する",
     "search": "受信トレイを検索する",
     "filterByType": "タイプでフィルタリングする",
+    "closeFilters": "閉じる",
+    "resetFilters": "リセット",
+    "applyFilters": "適用",
     "sort": "選別",
     "types": {
       "all": "全て",

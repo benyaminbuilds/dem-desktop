@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { X } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLoaderData, useSearchParams } from 'react-router'
 import { useTranslation } from '@/app/i18n'
 import { nextAfterRemoval } from '@/core/next-actions/logic'
@@ -49,13 +51,44 @@ export function WaitingPage() {
   const { run, error, busy, clearError } = useRun()
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 640px)').matches)
+  const [panelOpen, setPanelOpen] = useState(() => !window.matchMedia('(max-width: 640px)').matches)
   const [adding, setAdding] = useState(false)
   const [newWhat, setNewWhat] = useState('')
+  const newWhatRef = useRef<HTMLTextAreaElement>(null)
   const [newPerson, setNewPerson] = useState('')
   const [undo, setUndo] = useState<{ id: string; title: string } | null>(null)
 
+  useLayoutEffect(() => {
+    const element = newWhatRef.current
+    if (!element) return
+    const resize = () => {
+      element.style.height = 'auto'
+      element.style.height = `${element.scrollHeight}px`
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [newWhat])
+
   const selected = rows.find((r) => r.taskId === selectedId) ?? rows[0] ?? null
   const pickNext = (id: string) => setSelectedId(nextAfterRemoval(rows.map((r) => ({ id: r.taskId })), id))
+  const selectWaitingRow = (id: string) => {
+    if (selected?.taskId === id) {
+      setPanelOpen((open) => !open)
+      return
+    }
+    setSelectedId(id)
+    setPanelOpen(true)
+  }
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)')
+    const update = () => setIsMobile(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
 
   const save = (id: string, edit: WaitingEdit) => run(() => repo.update(id, edit, today))
   const received = async (r: WaitingRow) => { pickNext(r.taskId); await run(() => repo.markReceived(r.taskId, today)) }
@@ -79,35 +112,37 @@ export function WaitingPage() {
   }
 
   const groups = filter === 'received' ? null : groupWaiting(rows)
+  const addForm = (
+    <form onSubmit={(e) => { e.preventDefault(); void add() }} className={`flex flex-col gap-3 rounded-xl border border-border bg-card p-4 min-[641px]:flex-row min-[641px]:items-end ${isMobile ? 'border-0 bg-transparent p-0' : ''}`}>
+      <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-xs text-muted-foreground min-[641px]:min-w-[200px]">
+        {t("waiting.whatAsked")}
+        <textarea ref={newWhatRef} autoFocus rows={1} value={newWhat} maxLength={1000} onChange={(e) => setNewWhat(e.target.value)} className={cn(inputClass, 'min-h-11 resize-none overflow-hidden py-3')} />
+      </label>
+      <label className="flex min-w-0 flex-col gap-1.5 text-xs text-muted-foreground min-[641px]:min-w-[160px]">
+        {t("waiting.whoWaitingFor")}
+        <input type="text" value={newPerson} maxLength={200} onChange={(e) => setNewPerson(e.target.value)} className={inputClass} />
+      </label>
+      <button type="submit" disabled={busy} className="min-h-11 cursor-pointer rounded-full border-0 bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-60 min-[641px]:shrink-0">{t("waiting.add")}</button>
+    </form>
+  )
 
   return (
     <main className="flex h-full min-h-0 min-w-0 flex-1">
-      <section aria-label={t("waiting.title")} className="relative flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-8">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-baseline gap-3.5">
+      <section aria-label={t("waiting.title")} className="relative flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-4 min-[641px]:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3.5 gap-y-1">
             <h1 className="m-0 text-[26px] font-semibold">{t("waiting.title")}</h1>
             <span className="text-[13px] text-muted-foreground">{t("waiting.dueHeading", { count: dueCount })}</span>
           </div>
           <button type="button" className={outlineButton} onClick={() => { setAdding((v) => !v); clearError() }} aria-expanded={adding}>+ {t("waiting.add")}</button>
         </div>
 
-        {adding && (
-          <form onSubmit={(e) => { e.preventDefault(); void add() }} className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4">
-            <label className="flex min-w-[200px] flex-1 flex-col gap-1.5 text-xs text-muted-foreground">
-              {t("waiting.whatAsked")}
-              <input autoFocus type="text" value={newWhat} maxLength={1000} onChange={(e) => setNewWhat(e.target.value)} className={inputClass} />
-            </label>
-            <label className="flex min-w-[160px] flex-col gap-1.5 text-xs text-muted-foreground">
-              {t("waiting.whoWaitingFor")}
-              <input type="text" value={newPerson} maxLength={200} onChange={(e) => setNewPerson(e.target.value)} className={inputClass} />
-            </label>
-            <button type="submit" disabled={busy} className="min-h-11 cursor-pointer rounded-full border-0 bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-60">{t("waiting.add")}</button>
-          </form>
-        )}
+        {adding && !isMobile && addForm}
 
         <Segmented<WaitingFilter>
           label={t("common.filter")}
           value={filter}
+          mobileFullWidth
           options={[
             { value: 'all', label: t("common.all") },
             { value: 'overdue', label: t("waiting.overdue") },
@@ -125,26 +160,42 @@ export function WaitingPage() {
             {groups.now.length > 0 && (
               <section aria-label={t("waiting.followUpNow")} className="flex flex-col gap-1">
                 <h2 className="m-0 text-sm font-semibold">{t("waiting.followUpNow")}</h2>
-                <Rows rows={groups.now} today={today} selectedId={selected?.taskId ?? null} onSelect={setSelectedId} />
+                <Rows rows={groups.now} today={today} selectedId={selected?.taskId ?? null} onSelect={selectWaitingRow} />
               </section>
             )}
             {groups.later.length > 0 && (
               <section aria-label={t("waiting.waiting")} className="flex flex-col gap-1">
                 <h2 className="m-0 text-sm font-semibold">{t("waiting.waiting")}</h2>
-                <Rows rows={groups.later} today={today} selectedId={selected?.taskId ?? null} onSelect={setSelectedId} />
+                <Rows rows={groups.later} today={today} selectedId={selected?.taskId ?? null} onSelect={selectWaitingRow} />
               </section>
             )}
           </>
         ) : (
-          <Rows rows={rows} today={today} selectedId={selected?.taskId ?? null} onSelect={setSelectedId} />
+          <Rows rows={rows} today={today} selectedId={selected?.taskId ?? null} onSelect={selectWaitingRow} />
         )}
 
         {error && !selected && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
         {undo && <UndoBar message={t("waiting.trashUndoMessage")} onUndo={undoDelete} onClose={() => setUndo(null)} />}
       </section>
 
-      {selected && (
-        <WaitingDetail
+      {adding && isMobile && createPortal(
+        <div className="fixed inset-0 z-[60] flex items-end bg-black/35" onMouseDown={(event) => { if (event.target === event.currentTarget) setAdding(false) }}>
+          <section role="dialog" aria-modal="true" aria-label={t("waiting.add")} className="w-full rounded-t-[22px] border-t border-border bg-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 text-card-foreground shadow-xl">
+            <div aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted" />
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="m-0 text-base font-semibold">{t("waiting.add")}</h2>
+              <button type="button" aria-label={t("common.close")} onClick={() => setAdding(false)} className="inline-flex size-11 items-center justify-center rounded-full border-0 bg-transparent text-muted-foreground">
+                <X size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </div>
+            {addForm}
+          </section>
+        </div>,
+        document.body,
+      )}
+
+      {panelOpen && selected && (() => {
+        const panel = <WaitingDetail
           key={selected.taskId}
           row={selected}
           projects={projects}
@@ -156,8 +207,17 @@ export function WaitingPage() {
           onReopen={() => reopen(selected)}
           onSnooze={(d) => snooze(selected, d)}
           onDelete={() => del(selected)}
+          onHide={() => setPanelOpen(false)}
         />
-      )}
+        if (!isMobile) return panel
+        return createPortal(
+          <>
+            <button type="button" aria-label={t("waiting.details")} onClick={() => setPanelOpen(false)} className="fixed inset-0 z-40 cursor-default border-0 bg-black/35" />
+            {panel}
+          </>,
+          document.body,
+        )
+      })()}
     </main>
   )
 }

@@ -88,22 +88,22 @@ export function MatrixView(props: {
   const getTaskDetailsLabel = (title: string) => t("nextActions.floating.showDetails", { title })
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-[64px_repeat(2,minmax(0,1fr))] gap-x-3 gap-y-3 text-xs font-semibold text-muted-foreground">
+      <div className="hidden grid-cols-[44px_repeat(2,minmax(0,1fr))] gap-x-2 gap-y-2 text-xs font-semibold text-muted-foreground min-[640px]:grid lg:grid-cols-[64px_repeat(2,minmax(0,1fr))] lg:gap-3">
         <span />
         <span className="rounded-lg bg-mark-soft px-3 py-2 text-mark-text">{t("nextActions.important")}</span>
         <span className="rounded-lg bg-muted px-3 py-2">{t("nextActions.notImportant")}</span>
       </div>
-      <div className="grid grid-cols-[64px_repeat(2,minmax(0,1fr))] gap-3">
+      <div className="grid grid-cols-[44px_repeat(2,minmax(0,1fr))] gap-2 max-[639px]:flex max-[639px]:flex-col lg:grid-cols-[64px_repeat(2,minmax(0,1fr))] lg:gap-3">
         {rows.map((row) => (
           <div key={row.label} className="contents">
-            <span className="self-center text-xs font-semibold text-muted-foreground">{row.label}</span>
+            <span className="self-center text-xs font-semibold text-muted-foreground max-[639px]:hidden">{row.label}</span>
             {row.ids.map((id) => {
               const tasks = g[id]
               return (
-                <Drop key={id} quadrant={id} onMove={props.onMove} label={t(QUADRANT_LABEL_KEYS[id])} className="min-h-[160px] bg-card/60 p-3">
+                <Drop key={id} quadrant={id} onMove={props.onMove} label={t(QUADRANT_LABEL_KEYS[id])} className="min-h-[140px] bg-card/60 p-2 lg:min-h-[160px] lg:p-3">
                   <header className="flex items-start justify-between gap-2 border-b border-border pb-2">
                     <div className="flex min-w-0 flex-col">
-                      <h3 className="m-0 text-sm font-semibold">{t(QUADRANT_LABEL_KEYS[id])}</h3>
+                      <h3 className="m-0 text-xs font-semibold lg:text-sm">{t(QUADRANT_LABEL_KEYS[id])}</h3>
                       <span className="text-xs text-muted-foreground">{t(QUADRANT_HINT_KEYS[id])}</span>
                     </div>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tasks.length}</span>
@@ -131,7 +131,7 @@ export function MatrixView(props: {
           <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{g.unsorted.length}</span>
           <span className="text-xs text-muted-foreground">{t("nextActions.dragHint")}</span>
         </header>
-        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0">
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 min-[640px]:grid-cols-2">
           {g.unsorted.map((task) => (
             <Chip
               key={task.id}

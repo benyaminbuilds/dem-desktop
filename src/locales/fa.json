@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "اصلی",
+    "more": "بیشتر",
     "assistant": "دستیار",
     "pomodoro": "پومودورو",
     "inbox": "ورودی",
@@ -701,6 +702,9 @@
     "showPanel": "نمایش پنل روشن‌سازی",
     "search": "جست‌وجو در ورودی",
     "filterByType": "فیلتر بر اساس نوع",
+    "closeFilters": "بستن",
+    "resetFilters": "بازنشانی",
+    "applyFilters": "اعمال",
     "sort": "مرتب‌سازی",
     "types": {
       "all": "همه",

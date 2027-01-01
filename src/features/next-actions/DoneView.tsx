@@ -1,4 +1,4 @@
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, X } from 'lucide-react'
 import { useTranslation } from '@/app/i18n'
 import { clockLabel, finishedAtLabel, formatFocus, formatMinutes, groupDone } from '@/core/next-actions/logic'
 import type { TaskRow } from '@/core/next-actions/types'
@@ -48,7 +48,7 @@ export function DoneView(props: {
   )
 }
 
-export function DoneDetail(props: { task: TaskRow; onReopen: () => void; onGoToProject: () => void }) {
+export function DoneDetail(props: { task: TaskRow; onReopen: () => void; onGoToProject: () => void; onClose: () => void }) {
   const { t } = useTranslation()
   const { task } = props
   const Row = ({ k, v }: { k: string; v: string }) => (
@@ -58,7 +58,9 @@ export function DoneDetail(props: { task: TaskRow; onReopen: () => void; onGoToP
     </div>
   )
   return (
-    <ResizableSidePanel label={t("nextActions.finishedPanel")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("nextActions.finishedPanel")} initialWidth={400} className="next-action-detail-sheet done-action-sheet z-50 gap-[18px] border-s border-border bg-card p-6 max-[640px]:rounded-t-2xl max-[640px]:border-t max-[640px]:border-s-0 max-[640px]:px-4 max-[640px]:pt-3 max-[640px]:pb-[calc(env(safe-area-inset-bottom)+1rem)] min-[641px]:z-auto">
+      <div aria-hidden="true" className="mx-auto -mt-1 mb-1 hidden h-1 w-9 flex-none rounded-full bg-muted-foreground/40 max-[640px]:block" />
+      <div className="flex items-center justify-between gap-3 max-[640px]:hidden"><SectionLabel>{t("nextActions.finishedPanel")}</SectionLabel><button type="button" aria-label={t("nextActions.dismiss")} onClick={props.onClose} className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground"><X size={16} aria-hidden="true" /></button></div>
       <div className="flex flex-col gap-1">
         <SectionLabel>{t("nextActions.finishedLabel")}</SectionLabel>
         <h2 className="m-0 text-base font-semibold [overflow-wrap:anywhere]">{task.title}</h2>
@@ -76,7 +78,7 @@ export function DoneDetail(props: { task: TaskRow; onReopen: () => void; onGoToP
           <p className="m-0 whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{task.notes}</p>
         </div>
       )}
-      <div className="mt-auto flex flex-col gap-2.5 border-t border-border pt-3.5">
+      <div className="mt-auto flex flex-col gap-2. pt-3.5">
         <button type="button" onClick={props.onReopen} className="min-h-11 cursor-pointer rounded-full border-0 bg-foreground px-5 text-[15px] font-semibold text-background">{t("nextActions.details.reopen")}</button>
         {task.projectTitle && (
           <button type="button" onClick={props.onGoToProject} className={outlineButton + ' justify-center'}>{t("nextActions.goToProject", { title: task.projectTitle })}</button>

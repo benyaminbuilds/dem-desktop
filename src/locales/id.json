@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "Utama",
+    "more": "Lainnya",
     "assistant": "Asisten",
     "pomodoro": "Pomodoro",
     "inbox": "Kotak Masuk",
@@ -701,6 +702,9 @@
     "showPanel": "Tampilkan panel klarifikasi",
     "search": "Cari kotak masuk",
     "filterByType": "Filter berdasarkan jenis",
+    "closeFilters": "Tutup",
+    "resetFilters": "Atur ulang",
+    "applyFilters": "Terapkan",
     "sort": "Urutkan",
     "types": {
       "all": "Semua",

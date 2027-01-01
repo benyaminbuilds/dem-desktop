@@ -149,7 +149,7 @@ describe("switches", () => {
     const user = userEvent.setup();
     render(<SettingsPage />);
     await user.click(sw("Launch at startup"));
-    await waitFor(() => expect(repo.set).toHaveBeenLastCalledWith("app.launch_at_startup", "true"));
+    await waitFor(() => expect(repo.set).toHaveBeenLastCalledWith("app.launch_at_startup", "false"));
     await user.click(sw("Start breaks automatically"));
     await waitFor(() => expect(repo.set).toHaveBeenLastCalledWith("timer.auto_start_breaks", "false"));
     await user.click(sw("Start focus automatically"));

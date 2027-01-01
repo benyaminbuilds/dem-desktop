@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "메인",
+    "more": "더보기",
     "assistant": "어시스턴트",
     "pomodoro": "포모도로",
     "inbox": "받은 편지함",
@@ -701,6 +702,9 @@
     "showPanel": "명확화 패널 표시",
     "search": "받은 편지함 검색",
     "filterByType": "유형별 필터링",
+    "closeFilters": "닫기",
+    "resetFilters": "초기화",
+    "applyFilters": "적용",
     "sort": "정렬",
     "types": {
       "all": "모두",

@@ -14,6 +14,7 @@
   },
   "navigation": {
     "main": "Principal",
+    "more": "Más",
     "assistant": "Asistente",
     "pomodoro": "Pomodoro",
     "inbox": "Bandeja de entrada",
@@ -701,6 +702,9 @@
     "showPanel": "Mostrar panel de organización",
     "search": "Buscar en la bandeja de entrada",
     "filterByType": "Filtrar por tipo",
+    "closeFilters": "Cerrar",
+    "resetFilters": "Restablecer",
+    "applyFilters": "Aplicar",
     "sort": "Ordenar",
     "types": {
       "all": "Todo",

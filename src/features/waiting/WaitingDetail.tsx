@@ -1,5 +1,5 @@
-import { Trash2 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Trash2, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/app/i18n'
 import { SelectField } from '@/components/ui/select'
 import { parseDue } from '@/core/inbox/form'
@@ -31,17 +31,32 @@ export function WaitingDetail(props: {
   onReopen: () => void
   onSnooze: (days: number) => void
   onDelete: () => void
+  onHide: () => void
 }) {
   const { t } = useTranslation()
   const { row } = props
   const received = row.receivedAt != null
   const [what, setWhat] = useState(row.what)
+  const whatRef = useRef<HTMLTextAreaElement>(null)
   const [person, setPerson] = useState(row.person)
   const [channel, setChannel] = useState<Channel | ''>(row.channel ?? '')
   const [followUp, setFollowUp] = useState(row.followUpOn ?? '')
   const [asked, setAsked] = useState(row.askedOn ?? '')
   const [projectId, setProjectId] = useState(row.projectId ?? '')
   const [blocks, setBlocks] = useState(row.blocksTaskId ?? '')
+
+  useLayoutEffect(() => {
+    const element = whatRef.current
+    if (!element) return
+    const resize = () => {
+      element.style.height = 'auto'
+      element.style.height = `${element.scrollHeight}px`
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [what])
   const [note, setNote] = useState(row.notes)
   const [fieldError, setFieldError] = useState<{ field: FieldKey; message: string } | null>(null)
   const [snoozing, setSnoozing] = useState(false)
@@ -113,9 +128,16 @@ export function WaitingDetail(props: {
   }
 
   return (
-    <ResizableSidePanel label={t("waiting.details")} initialWidth={400} className="gap-[18px] border-s border-border bg-card p-6">
+    <ResizableSidePanel label={t("waiting.details")} initialWidth={400} className="inbox-clarify-sheet z-50 gap-[18px] border-s border-border bg-card p-6 max-[640px]:rounded-t-2xl max-[640px]:border-t max-[640px]:border-s-0 max-[640px]:px-4 max-[640px]:pt-3 max-[640px]:pb-[calc(env(safe-area-inset-bottom)+1rem)] min-[641px]:z-auto">
+      <div aria-hidden="true" className="mx-auto -mt-1 mb-1 hidden h-1 w-9 flex-none rounded-full bg-muted-foreground/40 max-[640px]:block" />
+      <div className="flex items-center justify-between">
+        <h2 className="m-0 text-base font-semibold">{t("waiting.details")}</h2>
+        <button type="button" aria-label={t("waiting.details")} onClick={props.onHide} className="flex size-11 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-muted-foreground max-[640px]:flex min-[641px]:hidden">
+          <X size={18} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      </div>
       <Field id="w-what" label={t("waiting.whatAskedLabel")} error={err('what')}>
-        <input id="w-what" type="text" value={what} maxLength={1000} onChange={(e) => setWhat(e.target.value)} onBlur={() => commit()} aria-invalid={!!err('what')} className={cn(inputClass, 'font-semibold')} />
+        <textarea ref={whatRef} id="w-what" rows={1} value={what} maxLength={1000} onChange={(e) => setWhat(e.target.value)} onBlur={() => commit()} aria-invalid={!!err('what')} className={cn(inputClass, 'min-h-11 resize-none overflow-hidden py-3 font-semibold')} />
       </Field>
 
       <div className="flex items-start gap-3">

@@ -12,6 +12,35 @@ button:disabled {
   cursor: not-allowed;
 }
 
+@media (max-width: 640px) {
+  .inbox-clarify-sheet {
+    position: fixed !important;
+    inset-inline: 0;
+    inset-block-start: auto !important;
+    inset-block-end: 0 !important;
+    width: 100% !important;
+    min-width: 0;
+    max-width: none;
+    height: 85dvh !important;
+  }
+
+  .next-action-detail-sheet {
+    position: fixed !important;
+    inset-inline: 0;
+    inset-block-start: auto !important;
+    inset-block-end: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 85dvh !important;
+  }
+
+  .done-action-sheet {
+    height: auto !important;
+    max-height: 85dvh;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
